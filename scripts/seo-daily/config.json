@@ -11,6 +11,17 @@
     "closestPages": 3,
     "runs": 3
   },
+  "topics": {
+    "weeklyCap": 3,
+    "minImpressions": 5,
+    "minAutocompleteSeeds": 2,
+    "minCompetitors": 1,
+    "topPositionCovered": 7,
+    "dedicatedPageOverlap": 0.6,
+    "intentOverlapMax": 70,
+    "classifyLimit": 60,
+    "selectionAttempts": 5
+  },
   "checks": {
     "slugMaxLength": 60,
     "titleMin": 30,

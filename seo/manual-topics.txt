@@ -1,0 +1,3 @@
+# Optional. One topic per line; a line here is written before anything the search data
+# suggests. Lines starting with # are ignored. This file can stay empty: the backlog is
+# built automatically from Search Console, autocomplete and competitor sitemaps.

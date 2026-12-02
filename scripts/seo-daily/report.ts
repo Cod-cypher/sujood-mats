@@ -22,7 +22,10 @@ export interface TopicReport {
 }
 
 export interface OverlapReport {
-  closest: { path: string; score: number }[];
+  /** Similarity is 0 to 100, judged by a model: how much of the topic's question the page already answers. */
+  closest: { path: string; score: number; reason: string }[];
+  /** A similarity at or above this rejects the topic. */
+  limit: number;
   searchConsoleCheck: string;
 }
 
@@ -118,11 +121,13 @@ Merging publishes the page. Closing this pull request rejects it.`);
   else {
     out.push(`Closest existing pages:
 
-| Page | Similarity |
-|---|---|
-${run.overlap.closest.map((c) => `| \`${c.path}\` | ${c.score} |`).join("\n")}
+| Page | Similarity (0 to 100) | Why |
+|---|---|---|
+${run.overlap.closest.map((c) => `| \`${cell(c.path)}\` | ${c.score} | ${cell(c.reason)} |`).join("\n")}
 
-Search Console check for the target query: ${run.overlap.searchConsoleCheck}`);
+A similarity of ${run.overlap.limit} or more would have rejected the topic.
+
+Search Console check: ${run.overlap.searchConsoleCheck}`);
   }
 
   out.push(`## 3. Structural checks`);

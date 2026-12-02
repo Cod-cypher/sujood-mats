@@ -21,6 +21,26 @@ export interface Config {
     /** How many times each page is scored. The gate decides on the median of each criterion and of the total. */
     runs: number;
   };
+  topics: {
+    /** At most this many pages are written in any 7 days. */
+    weeklyCap: number;
+    /** Search Console: impressions a query needs over the reporting period. */
+    minImpressions: number;
+    /** Autocomplete: how many different seed phrases must have produced the suggestion. */
+    minAutocompleteSeeds: number;
+    /** Competitor sitemaps: how many competitor sites must cover the topic. */
+    minCompetitors: number;
+    /** A URL ranking at this position or better already serves the query. */
+    topPositionCovered: number;
+    /** Word overlap at which a ranking URL counts as a page dedicated to the query. */
+    dedicatedPageOverlap: number;
+    /** Intent similarity (0 to 100) with an existing page at which a topic is rejected. */
+    intentOverlapMax: number;
+    /** How many top candidates the model classifies each time the backlog is built. */
+    classifyLimit: number;
+    /** How many candidates in a row may be tried for intent overlap before giving up. */
+    selectionAttempts: number;
+  };
   checks: {
     slugMaxLength: number;
     titleMin: number;

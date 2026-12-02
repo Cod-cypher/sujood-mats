@@ -18,6 +18,10 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { PRODUCTS } from "../../src/data";
+import { SEO_PAGES } from "../../src/seo/registry";
+import { stateFile } from "./state";
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..", "..");
 export const EVIDENCE_FILE = path.join(ROOT, ".seo-research", "evidence.json");
@@ -26,18 +30,28 @@ const DAY = 24 * 60 * 60 * 1000;
 const GSC_DAYS = 90;
 const MAX_QUERIES = 150;
 const MAX_TOPICS_PER_COMPETITOR = 80;
+const MAX_SEARCH_CONSOLE_SEEDS = 25;
 const UA = "Mozilla/5.0 (compatible; seo-research/1.0)";
 
+/** Bump when the shape of evidence.json changes; older files are then refreshed. */
+export const EVIDENCE_VERSION = 2;
+
 export interface Evidence {
+  version: number;
   generatedAt: string;
   searchConsole?: {
     site: string;
     days: number;
-    /** Sorted by impressions, highest first. */
+    /** One row per query, all its URLs added together. Sorted by impressions, highest first. */
     queries: { query: string; impressions: number; clicks: number; position: number; page: string }[];
+    /** One row per query and URL, as Search Console reports it: which of our pages ranked, and where. */
+    rows: { query: string; page: string; impressions: number; clicks: number; position: number }[];
   };
-  competitors: { site: string; topics: string[] }[];
+  competitors: { site: string; topics: string[]; pages: { topic: string; url: string }[] }[];
+  /** Every suggestion, for prompts that only need the list. */
   autocomplete: string[];
+  /** Each suggestion with the seed phrases that produced it. */
+  suggestions: { suggestion: string; seeds: string[] }[];
   /** Sources that could not be read this time, with the reason. */
   problems: string[];
 }
@@ -104,6 +118,11 @@ async function searchConsole(keyFile: string): Promise<Evidence["searchConsole"]
       })
     ).rows ?? [];
 
+  const clean = rows.filter((r) => r.keys[0].length <= 80 && !/site:|inurl:|intitle:/.test(r.keys[0]));
+  const perUrl = clean
+    .map((r) => ({ query: r.keys[0], page: r.keys[1].replace(/^https?:\/\/[^/]+/, ""), impressions: r.impressions, clicks: r.clicks, position: Math.round(r.position * 10) / 10 }))
+    .sort((a, b) => b.impressions - a.impressions);
+
   // One query can show several pages; add them up and keep the page shown most.
   const byQuery = new Map<string, { impressions: number; clicks: number; weighted: number; page: string; top: number }>();
   for (const r of rows) {
@@ -130,7 +149,8 @@ async function searchConsole(keyFile: string): Promise<Evidence["searchConsole"]
     }))
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, MAX_QUERIES);
-  return { site, days: GSC_DAYS, queries };
+  const kept = new Set(queries.map((q) => q.query));
+  return { site, days: GSC_DAYS, queries, rows: perUrl.filter((r) => kept.has(r.query)) };
 }
 
 // ---- Competitor sitemaps ---------------------------------------------------------------
@@ -146,7 +166,7 @@ const RELEVANT =
 
 const locs = (xml: string) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
 
-async function competitorTopics(site: string): Promise<string[]> {
+async function competitorTopics(site: string): Promise<{ topic: string; url: string }[]> {
   const root = await getText(`https://${site}/sitemap.xml`);
   let urls = locs(root);
   if (/<sitemapindex/i.test(root)) {
@@ -161,7 +181,7 @@ async function competitorTopics(site: string): Promise<string[]> {
       .slice(0, 6);
     urls = (await Promise.all(children.map((u) => getText(u).then(locs).catch(() => [] as string[])))).flat();
   }
-  const topics = new Set<string>();
+  const topics = new Map<string, string>();
   // Articles first, so they survive the cap.
   const rank = (u: string) => (/\/(blogs?|guides?|articles?|journal|learn)\//i.test(u) ? 0 : 1);
   for (const url of urls.sort((a, b) => rank(a) - rank(b))) {
@@ -172,40 +192,45 @@ async function competitorTopics(site: string): Promise<string[]> {
     const topic = decodeURIComponent(slug).replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ").replace(/^\d+\s+/, "").trim().toLowerCase();
     // Keep only pages about prayer and what surrounds it; shops also sell unrelated things.
     if (!RELEVANT.test(topic)) continue;
-    topics.add(topic);
+    if (!topics.has(topic)) topics.set(topic, url);
     if (topics.size >= MAX_TOPICS_PER_COMPETITOR) break;
   }
-  return [...topics];
+  return [...topics].map(([topic, url]) => ({ topic, url }));
 }
 
 // ---- Google autocomplete ---------------------------------------------------------------
 
-const SEEDS = [
-  "prayer mat",
-  "prayer mat for",
-  "best prayer mat",
-  "how to prayer mat",
-  "prayer mat vs",
-  "why prayer mat",
-  "can you prayer mat",
-  "prayer rug",
-  "prayer rug for",
-  "janamaz",
-  "sajjadah",
-  "musalla prayer mat",
-  "padded prayer mat",
-  "prayer mat gift",
-];
+/** Suggestions must be about prayer mats; autocomplete drifts to other meanings of the words. */
+const ABOUT_MATS = /prayer (mat|rug)|janamaz|jai ?namaz|sajjad|sajad|sejad|musall?a|praying (mat|rug)/;
 
-async function autocomplete(): Promise<string[]> {
-  const found = new Set<string>();
-  for (const seed of SEEDS) {
-    const res = await getJson(`https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=us&q=${encodeURIComponent(seed)}`, {
-      headers: { "user-agent": UA },
-    });
-    for (const s of (res[1] as string[]) ?? []) found.add(s.toLowerCase());
+/**
+ * What to ask autocomplete about: the searches our site already appears for, plus the
+ * product types and guide categories we cover. Each seed is tried as typed and with a
+ * trailing space, which makes Google suggest the next word.
+ */
+export function autocompleteSeeds(searchConsoleQueries: string[]): string[] {
+  const types = PRODUCTS.flatMap((p) => [p.tagline, p.name.replace(/^The /, "")]).map((t) => `${t} prayer mat`);
+  const categories = SEO_PAGES.filter((p) => p.schema !== "product" && p.path !== "/guides/").map((p) => p.cardTitle);
+  const seeds = [...searchConsoleQueries.slice(0, MAX_SEARCH_CONSOLE_SEEDS), ...categories, ...types, "prayer mat", "prayer rug"];
+  return [...new Set(seeds.map((x) => x.toLowerCase().trim()).filter(Boolean))];
+}
+
+async function autocomplete(seeds: string[]): Promise<Evidence["suggestions"]> {
+  const found = new Map<string, Set<string>>();
+  for (const seed of seeds) {
+    for (const typed of [seed, `${seed} `]) {
+      const res = await getJson(`https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=us&q=${encodeURIComponent(typed)}`, {
+        headers: { "user-agent": UA },
+      });
+      for (const raw of (res[1] as string[]) ?? []) {
+        const suggestion = raw.toLowerCase().trim();
+        // The seed itself is not an expansion.
+        if (suggestion === seed || !ABOUT_MATS.test(suggestion)) continue;
+        found.set(suggestion, (found.get(suggestion) ?? new Set()).add(seed));
+      }
+    }
   }
-  return [...found];
+  return [...found].map(([suggestion, from]) => ({ suggestion, seeds: [...from] })).sort((x, y) => y.seeds.length - x.seeds.length);
 }
 
 // ---- Run -------------------------------------------------------------------------------
@@ -213,7 +238,9 @@ async function autocomplete(): Promise<string[]> {
 /** The saved evidence, or undefined if there is none or it is more than three weeks old. */
 export function loadEvidence(): Evidence | undefined {
   if (!existsSync(EVIDENCE_FILE) || Date.now() - statSync(EVIDENCE_FILE).mtimeMs > 21 * DAY) return undefined;
-  return JSON.parse(readFileSync(EVIDENCE_FILE, "utf8"));
+  const evidence: Evidence = JSON.parse(readFileSync(EVIDENCE_FILE, "utf8"));
+  // A file written by an older version lacks fields the backlog needs.
+  return evidence.version === EVIDENCE_VERSION ? evidence : undefined;
 }
 
 /** The Search Console numbers for one query, as a sentence, or a statement that there are none. */
@@ -229,7 +256,8 @@ export function searchConsoleEvidence(query: string): string {
 // A page that fails the quality gate twice gets no pull request. It is logged here with
 // the full report it would have carried, and its topic is not tried again.
 
-export const REJECTED_FILE = path.join(ROOT, ".seo-research", "rejected.jsonl");
+/** On the state branch when it is checked out, otherwise in the local research folder. */
+export const rejectedFile = () => stateFile("rejected.jsonl");
 
 export interface Rejected {
   date: string;
@@ -242,25 +270,24 @@ export interface Rejected {
 }
 
 export function logRejected(entry: Rejected): void {
-  mkdirSync(path.dirname(REJECTED_FILE), { recursive: true });
-  writeFileSync(REJECTED_FILE, JSON.stringify(entry) + "\n", { flag: "a" });
+  writeFileSync(rejectedFile(), JSON.stringify(entry) + "\n", { flag: "a" });
 }
 
 export function rejectedTitles(): string[] {
-  if (!existsSync(REJECTED_FILE)) return [];
-  return readFileSync(REJECTED_FILE, "utf8")
+  if (!existsSync(rejectedFile())) return [];
+  return readFileSync(rejectedFile(), "utf8")
     .split("\n")
     .filter(Boolean)
     .map((line) => (JSON.parse(line) as Rejected).title);
 }
 
 async function main() {
-  if (!process.argv.includes("--force") && existsSync(EVIDENCE_FILE) && Date.now() - statSync(EVIDENCE_FILE).mtimeMs < 7 * DAY) {
+  if (!process.argv.includes("--force") && loadEvidence() && Date.now() - statSync(EVIDENCE_FILE).mtimeMs < 7 * DAY) {
     console.log("seo research: evidence is less than 7 days old; not refreshing (use --force)");
     return;
   }
 
-  const evidence: Evidence = { generatedAt: new Date().toISOString(), competitors: [], autocomplete: [], problems: [] };
+  const evidence: Evidence = { version: EVIDENCE_VERSION, generatedAt: new Date().toISOString(), competitors: [], autocomplete: [], suggestions: [], problems: [] };
   const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
   const keyFile = process.env.GSC_KEY_FILE || path.join(ROOT, "gsc-key.json");
@@ -277,14 +304,16 @@ async function main() {
   const competitors: string[] = JSON.parse(readFileSync(path.join(HERE, "competitors.json"), "utf8"));
   for (const site of competitors) {
     try {
-      evidence.competitors.push({ site, topics: await competitorTopics(site) });
+      const pages = await competitorTopics(site);
+      evidence.competitors.push({ site, topics: pages.map((p) => p.topic), pages });
     } catch (e) {
       evidence.problems.push(`Competitor ${site}: ${reason(e)}`);
     }
   }
 
   try {
-    evidence.autocomplete = await autocomplete();
+    evidence.suggestions = await autocomplete(autocompleteSeeds(evidence.searchConsole?.queries.map((q) => q.query) ?? []));
+    evidence.autocomplete = evidence.suggestions.map((x) => x.suggestion);
   } catch (e) {
     evidence.problems.push(`Autocomplete: ${reason(e)}`);
   }

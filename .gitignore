@@ -17,3 +17,6 @@ gsc-key.json
 
 # Built by scripts/build-seo-index.mjs from src/seo/generated/*.json
 /src/seo/generated/index.ts
+
+# The seo-state branch, checked out as a worktree by the page pipeline
+/.seo-state/

@@ -6,6 +6,7 @@ import { GENERATED_CONTENT } from "../../src/seo/generated/index";
 import { generatedPath, sectionsOf } from "../../src/seo/generatedPage";
 import { PRODUCT_SEO } from "../../src/seo/products";
 import { LINK_SOURCE_PAGES, SEO_PAGES, inboundLinkCount, isLinkablePath } from "../../src/seo/registry";
+import type { KnownPage } from "./topics";
 import type { ValidationContext } from "./validate";
 
 /** Everything the shop itself states about its products: product data, product page copy and the homepage FAQs. */
@@ -23,6 +24,30 @@ export const catalogueText = JSON.stringify([
   PRODUCT_SEO,
   FAQS,
 ]).toLowerCase();
+
+/** Our brand and product names. A search for one of them is a search for a shop page. */
+export const ownNames = ["sujood", ...PRODUCTS.map((p) => p.name.replace(/^The /, "")), ...PRODUCTS.map((p) => p.name.replace(/^The /, "").split(" ")[0])];
+
+/**
+ * Every page a new topic could collide with: guides, commercial pages, the hub, the
+ * homepage, and pages waiting in open pull requests.
+ */
+export function knownPages(waiting: string[] = []): KnownPage[] {
+  const targetQuery = new Map(GENERATED_CONTENT.map((c) => [generatedPath(c.slug), c.targetQueries[0]]));
+  return [
+    { path: "/", title: "Sujood Mats: premium prayer mats", h1: "Premium prayer mats", kind: "commercial" },
+    ...SEO_PAGES.map(
+      (p): KnownPage => ({
+        path: p.path,
+        title: p.title,
+        h1: p.h1,
+        targetQuery: targetQuery.get(p.path),
+        kind: p.path === "/guides/" ? "hub" : p.schema === "article" ? "guide" : "commercial",
+      })
+    ),
+    ...waiting.map((title): KnownPage => ({ path: "(open pull request)", title, h1: title, kind: "open pull request" })),
+  ];
+}
 
 /**
  * @param self  Path of the page being checked, when it is already published; it is left
