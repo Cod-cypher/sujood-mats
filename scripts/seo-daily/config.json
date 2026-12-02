@@ -19,6 +19,7 @@
     "topPositionCovered": 7,
     "dedicatedPageOverlap": 0.6,
     "intentOverlapMax": 70,
+    "intentOverlapRecheckWithin": 15,
     "classifyLimit": 60,
     "selectionAttempts": 5
   },
