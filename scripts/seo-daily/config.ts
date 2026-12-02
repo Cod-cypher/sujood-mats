@@ -21,6 +21,14 @@ export interface Config {
     /** How many times each page is scored. The gate decides on the median of each criterion and of the total. */
     runs: number;
   };
+  refresh: {
+    /** At most this many refresh proposals are opened in any 7 days. Separate from the cap on new pages. */
+    weeklyCap: number;
+    /** A page that was refreshed is not refreshed again for this many days. */
+    cooldownDays: number;
+    /** A page whose refresh failed the quality gate is not tried again for this many days. */
+    retryAfterDays: number;
+  };
   topics: {
     /** At most this many pages are written in any 7 days. */
     weeklyCap: number;

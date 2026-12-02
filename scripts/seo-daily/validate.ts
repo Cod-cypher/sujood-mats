@@ -184,6 +184,11 @@ export function runChecks(c: GeneratedPageContent, ctx: ValidationContext): Chec
       for (const b of s.blocks) {
         if (b.type === "paragraph" && !b.text.trim()) problems.push(`section "${s.heading}" has an empty paragraph`);
         if (b.type === "list" && b.items.length < 2) problems.push(`a list in section "${s.heading}" has fewer than 2 items`);
+        if (b.type === "table") {
+          const rows = b.rows ?? [];
+          if (rows.length < 2) problems.push(`a table in section "${s.heading}" needs a header row and at least one more row`);
+          else if (rows.some((r) => r.length !== rows[0].length || r.length < 2)) problems.push(`a table in section "${s.heading}" has rows of different lengths, or fewer than 2 columns`);
+        }
       }
     }
     add("sections", "Sections", `${c.sections.length}`, `at least ${L.sectionsMin}, none empty`, problems);

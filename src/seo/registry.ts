@@ -75,9 +75,19 @@ export const inboundLinkCount = (path: string) => inbound.get(path)?.length ?? 0
 const linked = (p: SeoPage): SeoPage =>
   inbound.has(p.path) ? { ...p, bodyHtml: withInboundLinks(p.bodyHtml, inbound.get(p.path)!, isLinkablePath) } : p;
 
+// A generated file whose address is that of a hand-written guide is a refreshed version
+// of it and is served in its place. The hand-written file stays in the repository;
+// deleting the generated file brings it back.
+const handWrittenPaths = new Set(HAND_WRITTEN_GUIDES.map((p) => p.path));
+const refreshed = new Map(GENERATED_CONTENT.filter((c) => handWrittenPaths.has(generatedPath(c.slug))).map((c) => [generatedPath(c.slug), c]));
+/** True when the page at this address is a refreshed version of a hand-written guide. */
+export const isRefreshed = (path: string) => refreshed.has(path);
+
 const SHOP_PAGES: SeoPage[] = WRITTEN_SHOP_PAGES.map(linked);
-const WRITTEN_GUIDES: SeoPage[] = HAND_WRITTEN_GUIDES.map(linked);
-const GENERATED_PAGES: SeoPage[] = GENERATED_CONTENT.map((c) => linked(toSeoPage(c, isLinkablePath)));
+const WRITTEN_GUIDES: SeoPage[] = HAND_WRITTEN_GUIDES.map((p) => (refreshed.has(p.path) ? toSeoPage(refreshed.get(p.path)!, isLinkablePath) : p)).map(linked);
+const GENERATED_PAGES: SeoPage[] = GENERATED_CONTENT.filter((c) => !refreshed.has(generatedPath(c.slug))).map((c) => linked(toSeoPage(c, isLinkablePath)));
+/** The version of a guide that is live now: the refreshed one if there is one. */
+const live = (p: SeoPage) => WRITTEN_GUIDES.find((g) => g.path === p.path) ?? p;
 
 /** Pages that may be given a sentence linking to a new generated page. */
 export const LINK_SOURCE_PAGES: SeoPage[] = [...WRITTEN_GUIDES, ...SHOP_PAGES, ...GENERATED_PAGES];
@@ -106,16 +116,16 @@ const guidesHub: SeoPage = {
   faqs: [],
   bodyHtml: `
       <h2>Start here</h2>
-${cardList([prayerMatGuide, prayerMatMaterialsCompared, prayerRugs])}
+${cardList([prayerMatGuide, prayerMatMaterialsCompared, prayerRugs].map(live))}
 
       <h2>By type &amp; material</h2>
-${cardList([orthopedicPrayerMats, woolPrayerMats, silkPrayerMats, travelPrayerMats])}
+${cardList([orthopedicPrayerMats, woolPrayerMats, silkPrayerMats, travelPrayerMats].map(live))}
 
       <h2>Size, thickness &amp; grip</h2>
-${cardList([prayerMatSizeGuide, prayerMatThickness, nonSlipPrayerMats])}
+${cardList([prayerMatSizeGuide, prayerMatThickness, nonSlipPrayerMats].map(live))}
 
       <h2>Care, gifts &amp; design</h2>
-${cardList([howToCleanAPrayerMat, prayerMatsForElderly, prayerMatGifts, islamicGeometricPatternsPrayerMats])}
+${cardList([howToCleanAPrayerMat, prayerMatsForElderly, prayerMatGifts, islamicGeometricPatternsPrayerMats].map(live))}
 
       <h2>Our prayer mats</h2>
 ${cardList(PRODUCT_PAGES)}

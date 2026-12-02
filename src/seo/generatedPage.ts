@@ -12,10 +12,11 @@ import { esc } from "./escape";
 import type { Faq, SeoPage } from "./types";
 
 export interface GeneratedBlock {
-  /** "paragraph" uses `text`; "list" uses `items`. */
-  type: "paragraph" | "list";
+  /** "paragraph" uses `text`; "list" uses `items`; "table" uses `rows`, whose first row is the header. */
+  type: "paragraph" | "list" | "table";
   text: string;
   items: string[];
+  rows?: string[][];
 }
 
 export interface GeneratedSection {
@@ -68,6 +69,11 @@ export interface GeneratedPageContent {
   evidence?: Record<string, unknown>;
   /** Catalogue IDs of the products the page refers to. */
   productIds?: string[];
+  /**
+   * Set when this file is a refreshed version of a page that already existed at the same
+   * address. It then replaces that page; deleting this file brings the earlier version back.
+   */
+  refresh?: { date: string; queries: string[] };
 }
 
 export const generatedPath = (slug: string) => `/${slug}/`;
@@ -122,8 +128,18 @@ function block(b: GeneratedBlock, isKnownPath: (path: string) => boolean): strin
 ${b.items.map((item) => `        <li>${inline(item, isKnownPath)}</li>`).join("\n")}
       </ul>`;
   }
+  if (b.type === "table") {
+    const [head, ...body] = b.rows ?? [];
+    return `      <table class="specs">
+        <tr>${(head ?? []).map((c) => `<th>${inline(c, isKnownPath)}</th>`).join("")}</tr>
+${body.map((r) => `        <tr>${r.map((c) => `<td>${inline(c, isKnownPath)}</td>`).join("")}</tr>`).join("\n")}
+      </table>`;
+  }
   return `      <p>${inline(b.text, isKnownPath)}</p>`;
 }
+
+/** The text units of one block: its paragraph, its list items, or its table cells. */
+export const blockText = (b: GeneratedBlock): string[] => (b.type === "list" ? b.items : b.type === "table" ? (b.rows ?? []).flat() : [b.text]);
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 /** HTML to the plain text a reader sees, on one line. */
@@ -169,7 +185,7 @@ export function allText(c: GeneratedPageContent): string[] {
     c.description,
     c.h1,
     c.lede,
-    ...c.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => (b.type === "list" ? b.items : [b.text]))]),
+    ...c.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap(blockText)]),
     ...c.faqs.flatMap((f) => [f.question, f.answer]),
   ];
 }
