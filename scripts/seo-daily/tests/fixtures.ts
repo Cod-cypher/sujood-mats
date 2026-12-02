@@ -38,7 +38,7 @@ export function testContext(overrides: Partial<ValidationContext> = {}): Validat
       { path: "/prayer-mat-thickness/", title: "Prayer Mat Thickness Guide | Sujood Mats", description: "How thick a prayer mat should be." },
     ],
     products: PRODUCTS,
-    catalogueText: "the rawdah orthopedic has a medical-grade memory foam core. free shipping on every order.",
+    catalogueText: "the rawdah orthopedic has a medical-grade memory foam core. free shipping on every order. some say it is permissible.",
     linkSources: [{ path: "/wool-prayer-mats/", headings: ["Why choose wool", "How to care for a wool prayer mat"], inboundCount: 0 }],
     recentPages: [{ path: "/older-generated-page/", headings: ["What a stand is for", "Wall hooks and racks", "Keeping it tidy", "Costs"] }],
     ...overrides,

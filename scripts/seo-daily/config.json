@@ -15,6 +15,7 @@
     "relatedMin": 2,
     "relatedMax": 5,
     "topicWordOverlapMax": 0.7,
+    "bannedClaimsNoException": ["medical claims", "religious rulings"],
     "inboundLinksMax": 3,
     "inboundPerPageMax": 4,
     "inboundSentenceMin": 30,

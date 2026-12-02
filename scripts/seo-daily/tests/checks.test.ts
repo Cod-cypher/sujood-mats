@@ -70,9 +70,23 @@ test("price: another product's price next to the wrong product fails", () => {
 // Banned claims: allowed when the shop's own catalogue states the same thing.
 test("banned-claims: a phrase the catalogue contains is allowed", () => {
   const page = goodPage();
-  page.sections[1].blocks[0].text += " Every order has free shipping, and the core is medical-grade foam.";
+  page.sections[1].blocks[0].text += " Every order has free shipping.";
   const r = result(page, "banned-claims");
   assert.equal(r.pass, true, r.measured);
+});
+test("banned-claims: a medical phrase fails even though the catalogue contains it", () => {
+  const page = goodPage();
+  page.sections[1].blocks[0].text += " The core is medical-grade foam.";
+  const r = result(page, "banned-claims");
+  assert.equal(r.pass, false);
+  assert.ok(r.measured.includes('"medical-grade" (medical claims)'), r.measured);
+});
+test("banned-claims: a ruling phrase fails even though the catalogue contains it", () => {
+  const page = goodPage();
+  page.sections[1].blocks[0].text += " Praying on carpet is permissible.";
+  const r = result(page, "banned-claims");
+  assert.equal(r.pass, false);
+  assert.ok(r.measured.includes('"permissible" (religious rulings)'), r.measured);
 });
 test("banned-claims: ruling language fails", () => {
   const page = goodPage();

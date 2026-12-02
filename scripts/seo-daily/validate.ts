@@ -91,7 +91,10 @@ function priceProblems(units: string[], products: CatalogueProduct[]): string[] 
   return problems;
 }
 
-/** Banned phrases in the text, except those the shop's own catalogue states. */
+/**
+ * Banned phrases in the text. A phrase the shop's own catalogue states is allowed, except
+ * in the groups listed in config `bannedClaimsNoException` (medical claims and rulings).
+ */
 export function bannedClaimHits(units: string[], catalogueText: string): { category: string; phrase: string }[] {
   const hits: { category: string; phrase: string }[] = [];
   const text = units.join("\n");
@@ -99,7 +102,9 @@ export function bannedClaimHits(units: string[], catalogueText: string): { categ
     for (const pattern of patterns) {
       for (const m of text.matchAll(new RegExp(pattern, "gi"))) {
         const phrase = m[0].toLowerCase();
-        if (!catalogueText.includes(phrase) && !hits.some((h) => h.phrase === phrase)) hits.push({ category, phrase });
+        // Medical and ruling language fails even when the catalogue uses the same words.
+        const excused = !CONFIG.checks.bannedClaimsNoException.includes(category) && catalogueText.includes(phrase);
+        if (!excused && !hits.some((h) => h.phrase === phrase)) hits.push({ category, phrase });
       }
     }
   }
@@ -274,7 +279,7 @@ export function runChecks(c: GeneratedPageContent, ctx: ValidationContext): Chec
       "banned-claims",
       "Banned claims",
       hits.length ? hits.map((h) => `"${h.phrase}" (${h.category})`).join(", ") : "none found",
-      "none, unless the catalogue states it",
+      "none, unless the catalogue states it (medical and ruling phrases never)",
       hits.map((h) => `"${h.phrase}" is a ${h.category} claim that our catalogue does not make; remove it`)
     );
   }

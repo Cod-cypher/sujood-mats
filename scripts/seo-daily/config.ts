@@ -26,6 +26,8 @@ export interface Config {
     relatedMax: number;
     /** Share of topic words two titles may have in common before they count as the same topic. */
     topicWordOverlapMax: number;
+    /** Groups in banned-claims.json whose phrases fail even when the catalogue contains them. */
+    bannedClaimsNoException: string[];
     inboundLinksMax: number;
     inboundPerPageMax: number;
     inboundSentenceMin: number;
