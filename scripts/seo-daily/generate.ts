@@ -22,12 +22,15 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
 import { PRODUCTS } from "../../src/data";
-import { generatedPath, sectionsOf, toSeoPage, withInboundLinks, type GeneratedPageContent } from "../../src/seo/generatedPage";
+import { allText, generatedPath, linksIn, sectionsOf, toSeoPage, withInboundLinks, type GeneratedPageContent } from "../../src/seo/generatedPage";
 import { renderPage } from "../../src/seo/layout";
 import { LINK_SOURCE_PAGES, SEO_PAGES, findSeoPage, inboundLinkCount, isLinkablePath } from "../../src/seo/registry";
 import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
+import { CONFIG } from "./config";
+import { buildContext } from "./context";
+import { buildReport } from "./report";
 import { loadEvidence } from "./research";
-import { MAX_INBOUND_PER_PAGE, validate, wordCount, type ValidationContext } from "./validate";
+import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
 
 const MODEL = process.env.SEO_MODEL || "claude-opus-5-5";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -85,19 +88,7 @@ const avoid = (process.env.SEO_AVOID || "")
   .map((t) => t.trim())
   .filter(Boolean);
 
-const context: ValidationContext = {
-  isLinkablePath,
-  existing: [
-    ...SEO_PAGES.map((p) => ({ path: p.path, title: p.title })),
-    ...avoid.map((title) => ({ path: "(open pull request)", title })),
-  ],
-  prices: PRODUCTS.map((p) => p.price),
-  linkSources: LINK_SOURCE_PAGES.map((p) => ({
-    path: p.path,
-    headings: sectionsOf(p.bodyHtml).map((s) => s.heading),
-    inboundCount: inboundLinkCount(p.path),
-  })),
-};
+const context = buildContext(undefined, avoid);
 
 const SYSTEM = `You write guide pages for ${SITE_NAME} (${SITE_URL}), a small shop that sells three premium prayer mats. Each page answers a question people search for about prayer mats and helps a reader decide or do something.
 
@@ -123,7 +114,7 @@ Links:
 Links from existing pages to the new one (inboundLinks):
 - A new page that nothing links to is hard for readers and search engines to find. Look through the existing page contents in the user message for up to three places where a reader of that section would be glad to be pointed to the new page.
 - For each, write one sentence that reads as part of that section, in the same voice, with one link to the new page. It is added as its own short paragraph at the end of the section, so it must make sense there without the sentence before it.
-- Only where it fits. A link forced into an unrelated section is worse than none: return fewer, or an empty list, if the fit is weak. Use each existing page at most once, and skip a page marked as already having ${MAX_INBOUND_PER_PAGE} added links.
+- Only where it fits. A link forced into an unrelated section is worse than none: return fewer, or an empty list, if the fit is weak. Use each existing page at most once, and skip a page marked as already having ${CONFIG.checks.inboundPerPageMax} added links.
 - The sentence must not state anything about the existing page's topic that the page does not already say.`;
 
 const evidence = loadEvidence();
@@ -223,6 +214,7 @@ async function main() {
   const topic = option("--topic");
 
   let page: GeneratedPageContent | undefined;
+  let checks: CheckResult[] = [];
   let why = "None";
   let previous: { page: unknown; errors: string[] } | undefined;
   for (let attempt = 1; attempt <= 2 && !page; attempt++) {
@@ -230,12 +222,14 @@ async function main() {
     // `evidence` is for the reviewer only; it is not part of the page.
     const { evidence: reason, ...content } = answer;
     const draft = { ...content, updated };
-    const errors = validate(draft, context);
+    checks = runChecks(draft, context);
+    const errors = problemsOf(checks);
     if (!errors.length) {
       page = draft;
       why = reason;
     } else {
-      console.error(`Attempt ${attempt} failed ${errors.length} check(s):\n${errors.map((e) => `  - ${e}`).join("\n")}`);
+      console.error(`Attempt ${attempt} failed ${checks.filter((c) => !c.pass).length} check(s):
+${errors.map((e) => `  - ${e}`).join("\n")}`);
       previous = { page: answer, errors };
     }
   }
@@ -253,9 +247,38 @@ async function main() {
   }
 
   const words = wordCount(page);
+
+  // The pull request description is built from this run's data with a fixed template.
+  // Stages that do not exist yet are reported as not run, with the reason.
+  const linksOut = [...new Set([...allText(page).flatMap(linksIn), ...page.related])];
+  const mentioned = PRODUCTS.filter((p) => {
+    const text = allText(page).join("\n").toLowerCase();
+    return text.includes(p.name.toLowerCase().replace(/^the /, "")) || text.includes(productPath(p.slug));
+  });
+  const priceCheck = checks.find((c) => c.id === "price")!;
+  const report = buildReport({
+    page: { url: `${SITE_URL}${generatedPath(page.slug)}`, title: page.title, description: page.description, model: MODEL },
+    topic: {
+      notRun: `Topic selection from a backlog is not built yet (planned as PR C). The writer chose this topic itself. Target queries it wrote for: ${page.targetQueries.join("; ")}. Its own stated reason, not verified: ${why}`,
+    },
+    overlap: { notRun: "The comparison by intent and the Search Console check are not built yet (planned as PR C). Only the shared-words test in the table below ran." },
+    checks,
+    quality: { notRun: "The quality evaluator is not built yet (planned as PR B)." },
+    claims: { notRun: "Listing claims is part of the quality evaluator, which is not built yet (planned as PR B). Read the page for unsupported, religious and health statements yourself." },
+    products: {
+      ids: mentioned.map((p) => p.id),
+      priceRendering: `${priceCheck.measured}. Prices are written in the text and checked against the catalogue; rendering them from the catalogue at build time is planned as PR D.`,
+    },
+    images: { none: "Generated pages are text only until image support is built (planned as PR G)." },
+    links: { out: linksOut, inbound },
+  });
+
   if (flag("--dry-run")) {
     console.log(JSON.stringify(page, null, 2));
-    console.log(`\nWhy this topic: ${why}`);
+    console.log(`
+--- Pull request description ---
+
+${report}`);
     console.log(`Dry run: ${generatedPath(page.slug)}, ${words} words. Nothing was written.`);
     return;
   }
@@ -270,38 +293,7 @@ async function main() {
     mkdirSync(outDir, { recursive: true });
     writeFileSync(path.join(outDir, "slug.txt"), page.slug);
     writeFileSync(path.join(outDir, "title.txt"), `New guide: ${page.h1}`);
-    writeFileSync(
-      path.join(outDir, "body.md"),
-      `A new guide page written by the daily generator (model \`${MODEL}\`).
-
-| | |
-|---|---|
-| URL after merge | ${SITE_URL}${generatedPath(page.slug)} |
-| Title | ${page.title} |
-| Description | ${page.description} |
-| Written for the searches | ${page.targetQueries.join("; ")} |
-| Why this topic | ${why.replace(/\|/g, "/").replace(/\s+/g, " ")} |
-| Length | ${words} words, ${page.sections.length} sections, ${page.faqs.length} FAQs |
-
-${
-  inbound.length
-    ? `**Links added to existing pages** (stored in this page's file; the older pages' own files are not edited):\n\n${inbound
-        .map((l) => `- \`${l.from}\`, end of the section "${l.afterHeading}":\n  > ${l.sentence}`)
-        .join("\n")}`
-    : "**Links added to existing pages:** none. No existing page had a natural place for one."
-}
-
-Automatic checks passed: new topic, title and description lengths, every link points at a real page, every price matches the catalogue, typecheck.
-
-**Please read before merging.** The checks cannot tell whether the advice is true. Look for:
-- [ ] claims about our mats that are not in the product data
-- [ ] general advice that is wrong or that you would not say to a customer
-- [ ] anything that reads as a religious ruling or a medical promise
-- [ ] a sentence added to an existing page that does not belong in that section
-
-Merging publishes the page, adds it to \`/sitemap.xml\` and lists it on \`/guides/\`. To reject it, close this pull request.
-`
-    );
+    writeFileSync(path.join(outDir, "body.md"), report);
   }
 }
 
