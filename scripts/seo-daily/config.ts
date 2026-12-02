@@ -36,6 +36,8 @@ export interface Config {
     dedicatedPageOverlap: number;
     /** Intent similarity (0 to 100) with an existing page at which a topic is rejected. */
     intentOverlapMax: number;
+    /** When the first similarity is within this many points of the limit, it is judged three times and the median decides. */
+    intentOverlapRecheckWithin: number;
     /** How many top candidates the model classifies each time the backlog is built. */
     classifyLimit: number;
     /** How many candidates in a row may be tried for intent overlap before giving up. */

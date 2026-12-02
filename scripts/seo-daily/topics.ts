@@ -345,8 +345,12 @@ export function applyClassification(items: BacklogItem[], classified: Awaited<Re
  * candidate for the page it overlaps, carrying its impressions as evidence. A topic from
  * a source with no measured demand is simply marked as covered.
  */
-export function afterCollision(item: BacklogItem, collision: { path: string; similarity: number; reason: string }): Pick<BacklogItem, "status" | "reason" | "updates"> {
-  const why = `intent overlap of ${collision.similarity} with ${collision.path}: ${collision.reason}`;
+export function afterCollision(
+  item: BacklogItem,
+  collision: { path: string; similarity: number; reason: string; runs?: number[] }
+): Pick<BacklogItem, "status" | "reason" | "updates"> {
+  const scored = collision.runs ? `${collision.similarity} (median of ${collision.runs.join(" / ")})` : `${collision.similarity}`;
+  const why = `intent overlap of ${scored} with ${collision.path}: ${collision.reason}`;
   if (collision.path.startsWith("(open pull request)")) return { status: "in-review", reason: why };
   const sc = item.evidence.searchConsole;
   if (item.source === "search-console" && sc) {

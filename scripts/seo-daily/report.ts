@@ -23,7 +23,7 @@ export interface TopicReport {
 
 export interface OverlapReport {
   /** Similarity is 0 to 100, judged by a model: how much of the topic's question the page already answers. */
-  closest: { path: string; score: number; reason: string }[];
+  closest: { path: string; score: number; reason: string; /** Present when it was judged three times; `score` is then the median. */ runs?: number[] }[];
   /** A similarity at or above this rejects the topic. */
   limit: number;
   searchConsoleCheck: string;
@@ -123,9 +123,11 @@ Merging publishes the page. Closing this pull request rejects it.`);
 
 | Page | Similarity (0 to 100) | Why |
 |---|---|---|
-${run.overlap.closest.map((c) => `| \`${cell(c.path)}\` | ${c.score} | ${cell(c.reason)} |`).join("\n")}
+${run.overlap.closest.map((c) => `| \`${cell(c.path)}\` | ${c.runs ? `${c.score} (median of ${c.runs.join(" / ")})` : c.score} | ${cell(c.reason)} |`).join("\n")}
 
-A similarity of ${run.overlap.limit} or more would have rejected the topic.
+A similarity of ${run.overlap.limit} or more would have rejected the topic.${
+      run.overlap.closest.some((c) => c.runs) ? " The first score was close to that limit, so the comparison was made three times and the median used." : ""
+    }
 
 Search Console check: ${run.overlap.searchConsoleCheck}`);
   }
