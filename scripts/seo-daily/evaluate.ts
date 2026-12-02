@@ -116,7 +116,11 @@ Score each criterion on its own scale. Be strict and literal. A typical competen
 
 Search intent: judge whether the article answers the question a person typing the target query has, and how early. The evidence line tells you how much search data exists for the query. Missing Search Console data says nothing about the article, so never deduct for it.
 
-Accuracy: deduct for statements that are wrong, doubtful, or more precise than anything could support. Widely accepted practical advice (how fabrics behave, how to clean or store things, what is comfortable to kneel on) needs no source and loses no points for lacking one. Two kinds of unsupported statement always lose points: claims about what customers, parents or other people say, think or usually do ("parents often say", "most people prefer"), and market facts or statistics with no basis ("the most common problem", "most mats are made from").
+Accuracy: deduct for statements that are wrong, doubtful, or more precise than anything could support. Widely accepted practical advice (how fabrics behave, how to clean or store things, what is comfortable to kneel on) needs no source and loses no points for lacking one. Three further rules:
+- Deduct heavily for testimony: any claim about what customers, parents or users say, feel or report ("parents often say it helps", "customers tell us"), unless the shop facts contain it.
+- Deduct for precise statistics, percentages or figures that have no basis.
+- Do not deduct for hedged general statements about typical products or common experience ("most adult prayer mats are about 110-125cm long", "a common problem is that thin mats slide"), unless the statement is wrong or doubtful.
+In your justification, quote every sentence that cost the article Accuracy points.
 
 Product accuracy: compare every statement about a product (name, price, material, thickness, dimensions, weight, colours, what it includes) with the shop facts you are given. A single statement that contradicts them is a serious failure of this criterion: score it 6 or lower however good the rest is, even if every other detail is right. If the article says nothing about our products, score what it does say; saying nothing wrong earns full marks.
 
