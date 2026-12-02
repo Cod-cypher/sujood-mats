@@ -95,7 +95,8 @@ ${b.items.map((item) => `        <li>${inline(item, isKnownPath)}</li>`).join("\
 }
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
-const plain = (html: string) =>
+/** HTML to the plain text a reader sees, on one line. */
+export const plainText = (html: string) =>
   html
     .replace(/<[^>]+>/g, " ")
     .replace(/&(amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e])
@@ -108,7 +109,7 @@ export function sectionsOf(bodyHtml: string): { heading: string; text: string; e
   const heads = [...bodyHtml.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)];
   return heads.map((m, i) => {
     const end = i + 1 < heads.length ? heads[i + 1].index : bodyHtml.length;
-    return { heading: plain(m[1]), text: plain(bodyHtml.slice(m.index + m[0].length, end)), end };
+    return { heading: plainText(m[1]), text: plainText(bodyHtml.slice(m.index + m[0].length, end)), end };
   });
 }
 

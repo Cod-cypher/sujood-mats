@@ -216,6 +216,44 @@ export function loadEvidence(): Evidence | undefined {
   return JSON.parse(readFileSync(EVIDENCE_FILE, "utf8"));
 }
 
+/** The Search Console numbers for one query, as a sentence, or a statement that there are none. */
+export function searchConsoleEvidence(query: string): string {
+  const sc = loadEvidence()?.searchConsole;
+  const row = sc?.queries.find((q) => q.query.toLowerCase() === query.toLowerCase());
+  return row && sc
+    ? `Search Console, last ${sc.days} days: ${row.impressions} impressions, ${row.clicks} clicks, average position ${row.position}.`
+    : "No Search Console data for this query.";
+}
+
+// ---- Rejected topics -------------------------------------------------------------------
+// A page that fails the quality gate twice gets no pull request. It is logged here with
+// the full report it would have carried, and its topic is not tried again.
+
+export const REJECTED_FILE = path.join(ROOT, ".seo-research", "rejected.jsonl");
+
+export interface Rejected {
+  date: string;
+  targetQuery: string;
+  title: string;
+  slug: string;
+  failedOn: string[];
+  /** The same report a pull request would have had. */
+  report: string;
+}
+
+export function logRejected(entry: Rejected): void {
+  mkdirSync(path.dirname(REJECTED_FILE), { recursive: true });
+  writeFileSync(REJECTED_FILE, JSON.stringify(entry) + "\n", { flag: "a" });
+}
+
+export function rejectedTitles(): string[] {
+  if (!existsSync(REJECTED_FILE)) return [];
+  return readFileSync(REJECTED_FILE, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => (JSON.parse(line) as Rejected).title);
+}
+
 async function main() {
   if (!process.argv.includes("--force") && existsSync(EVIDENCE_FILE) && Date.now() - statSync(EVIDENCE_FILE).mtimeMs < 7 * DAY) {
     console.log("seo research: evidence is less than 7 days old; not refreshing (use --force)");

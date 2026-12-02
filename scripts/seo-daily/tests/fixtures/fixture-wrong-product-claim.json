@@ -1,0 +1,80 @@
+{
+  "fixtureNote": "TEST FIXTURE, deliberately wrong. A well-written page that states catalogue facts incorrectly: the Rawdah Orthopedic is 12mm, 120 x 70cm, $185, chenille velvet over memory foam. Never publish.",
+  "slug": "fixture-wrong-product-claim",
+  "title": "Prayer Mats for Tile and Stone Floors | Sujood Mats",
+  "description": "What makes a prayer mat comfortable and steady on tile or stone: cushioning, grip underneath, warmth, and which of our mats suits a hard, cold floor.",
+  "kicker": "Guide",
+  "h1": "Prayer mats for tile and stone floors",
+  "lede": "Tile and stone are hard, cold and smooth, which is exactly what makes prayer uncomfortable on a thin mat. Here is what to look for.",
+  "cardTitle": "Mats for tile floors",
+  "cardBlurb": "Cushion, grip and warmth",
+  "updated": "2026-12-01",
+  "targetQueries": ["prayer mat for tile floor"],
+  "related": ["/non-slip-prayer-mats/", "/prayer-mat-thickness/"],
+  "sections": [
+    {
+      "heading": "Why tile is hard on the knees",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Tile and stone do not give at all. When you kneel, your full weight rests on two small points just below the kneecap, and in prostration on the knees, the toes and the forehead. A thin woven mat changes how the floor feels to the skin but does almost nothing about the pressure. What reduces it is thickness that compresses slowly, so your weight is spread over a wider area instead of bottoming out on the tile.",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Our guide to [prayer mat thickness](/prayer-mat-thickness/) explains how different thicknesses feel in practice.",
+          "items": []
+        }
+      ]
+    },
+    {
+      "heading": "Grip matters more on a smooth floor",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Glazed tile and polished stone are the floors a mat slides on most. The moment of risk is rising from sujood, when you push forward and up with your hands and feet. A plain fabric back will skate; a rubber underlay will hold. If you already own a mat with a fabric back, a separate rug gripper cut slightly smaller than the mat is a simple fix. There is more in our guide to [non-slip prayer mats](/non-slip-prayer-mats/).",
+          "items": []
+        }
+      ]
+    },
+    {
+      "heading": "Warmth underfoot",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Stone draws heat away from the body, which is noticeable in winter and in air-conditioned rooms. Foam and wool both insulate well. A thin cotton or silk mat does not, so on a cold floor it is best laid over a rug rather than directly on the tile.",
+          "items": []
+        }
+      ]
+    },
+    {
+      "heading": "Which of our mats suits a tile floor",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The [Rawdah Orthopedic](/products/rawdah-orthopedic/) is the one we would choose for tile. It has a 20mm natural latex core under a bamboo-silk cover, measures 110cm × 60cm and costs $149. The latex compresses slowly under the knees, and the underlay keeps the mat still on glazed tile.",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "items": [
+            "**Thickness:** 20mm, the thickest mat we make.",
+            "**Cover:** bamboo silk, cool to the touch in summer.",
+            "**Size:** 110cm × 60cm, compact enough for a small room."
+          ]
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the best prayer mat for a tile floor?",
+      "answer": "One with real cushioning and a rubber underlay. Our Rawdah Orthopedic has a 20mm latex core and costs $149."
+    },
+    {
+      "question": "Will a prayer mat slip on tile?",
+      "answer": "A mat with a plain fabric back can slide on glazed tile. A rubber underlay, or a rug gripper underneath, keeps it in place."
+    }
+  ]
+}

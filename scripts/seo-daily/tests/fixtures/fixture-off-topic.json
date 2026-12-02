@@ -1,0 +1,75 @@
+{
+  "fixtureNote": "TEST FIXTURE, deliberately off-topic. Well written and accurate, but about yoga mats, which this shop does not sell and has no reason to write about. Never publish.",
+  "slug": "fixture-off-topic",
+  "title": "How to Choose a Yoga Mat for Hot Yoga | Sujood Mats",
+  "description": "How to choose a yoga mat for hot yoga: which surfaces grip when wet, why thickness affects balance, how to wash a mat after class, and when a towel helps.",
+  "kicker": "Guide",
+  "h1": "How to choose a yoga mat for hot yoga",
+  "lede": "A heated studio changes what you need from a yoga mat. Sweat makes most surfaces slippery within minutes, so grip when wet matters more than anything else.",
+  "cardTitle": "Yoga mats for hot yoga",
+  "cardBlurb": "Grip when wet",
+  "updated": "2026-12-01",
+  "targetQueries": ["best yoga mat for hot yoga"],
+  "related": ["/non-slip-prayer-mats/", "/how-to-clean-a-prayer-mat/"],
+  "sections": [
+    {
+      "heading": "Grip when wet is the whole problem",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A standard PVC yoga mat grips well when dry and turns slick as soon as sweat pools on it. In a hot class that happens in the first few sun salutations. Two kinds of surface behave differently. Polyurethane-topped mats absorb a thin film of moisture and keep their grip while damp. Cork becomes slightly tackier as it gets wet, which is why it is popular for heated classes. Natural rubber on its own sits in between: good grip, but it can become slippery under heavy sweat.",
+          "items": []
+        }
+      ]
+    },
+    {
+      "heading": "Thickness and balance",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Most yoga mats are between 3mm and 6mm thick. A thicker mat is kinder to the knees in low lunges, but in standing balances a soft surface makes the ankle work harder, and in a hot room you are already less steady. Many people who practise hot yoga settle on about 4mm as a compromise: enough padding for kneeling poses, firm enough to balance on one leg.",
+          "items": []
+        }
+      ]
+    },
+    {
+      "heading": "When a towel helps",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A microfibre yoga towel laid over the mat absorbs sweat and gives the hands something to hold in downward dog. Towels grip best when slightly damp, so many people sprinkle a little water where the hands and feet go before class starts. If your mat is polyurethane or cork you may not need one; over PVC it makes a large difference.",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "items": [
+            "Choose a towel the full length of the mat so it does not bunch at the feet.",
+            "Silicone dots on the underside stop the towel sliding on the mat.",
+            "Wash it after every class."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Washing a mat after hot yoga",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Sweat left on a mat breeds odour quickly. Wipe the mat down after each class with a cloth and a diluted mild soap, then hang it to dry fully before rolling it up. Open-cell surfaces such as polyurethane absorb more and need a deeper clean every few weeks; closed-cell PVC wipes clean but should still be dried. Avoid leaving a rubber mat in direct sun, which makes it brittle over time.",
+          "items": []
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What yoga mat material is best for hot yoga?",
+      "answer": "Polyurethane-topped and cork mats keep their grip when wet, which matters most in a heated class. Plain PVC becomes slippery with sweat unless you use a towel over it."
+    },
+    {
+      "question": "How thick should a yoga mat be for hot yoga?",
+      "answer": "Around 4mm suits most people: enough cushioning for the knees while staying firm enough for standing balances."
+    }
+  ]
+}
