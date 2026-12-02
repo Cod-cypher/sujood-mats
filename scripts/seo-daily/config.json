@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "slugMaxLength": 60,
+    "titleMin": 30,
+    "titleMax": 60,
+    "descriptionMin": 120,
+    "descriptionMax": 160,
+    "cardBlurbMax": 40,
+    "wordsMin": 700,
+    "wordsMax": 1600,
+    "sectionsMin": 4,
+    "faqsMin": 3,
+    "faqsMax": 8,
+    "internalLinksMin": 3,
+    "relatedMin": 2,
+    "relatedMax": 5,
+    "topicWordOverlapMax": 0.7,
+    "bannedClaimsNoException": ["medical claims", "religious rulings"],
+    "inboundLinksMax": 3,
+    "inboundPerPageMax": 4,
+    "inboundSentenceMin": 30,
+    "inboundSentenceMax": 300,
+    "sameness": {
+      "lastPages": 10,
+      "headingMatch": 0.7,
+      "sharedHeadingsMax": 0.6
+    }
+  }
+}
