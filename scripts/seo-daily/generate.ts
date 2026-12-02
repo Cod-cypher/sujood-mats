@@ -33,7 +33,7 @@ import { buildReport } from "./report";
 import { intentOverlap, overlapReport, type OverlapResult } from "./overlap";
 import { loadEvidence, logRejected, rejectedFile, rejectedTitles, searchConsoleEvidence } from "./research";
 import { stateFile } from "./state";
-import { EXCLUSIONS, SOURCE_NAMES, evidenceLine, loadBacklog, ranked, saveBacklog, underWeeklyCap, type BacklogItem } from "./topics";
+import { EXCLUSIONS, SOURCE_NAMES, afterCollision, evidenceLine, loadBacklog, ranked, saveBacklog, underWeeklyCap, type BacklogItem } from "./topics";
 import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
 
 const MODEL = process.env.SEO_MODEL || "claude-opus-5-5";
@@ -261,9 +261,7 @@ async function main() {
         chosen = { item, overlap };
         break;
       }
-      const c = overlap.collision;
-      item.status = c.path.startsWith("(open pull request)") ? "in-review" : "covered";
-      item.reason = `intent overlap of ${c.similarity} with ${c.path}: ${c.reason}`;
+      Object.assign(item, afterCollision(item, overlap.collision));
       console.error(`Topic "${item.targetQuery}" skipped: ${item.reason}`);
     }
     if (!flag("--dry-run")) saveBacklog(backlogFile, backlog);

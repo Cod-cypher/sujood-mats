@@ -17,8 +17,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const STATE_BRANCH = "seo-state";
-export const STATE_DIR = path.join(ROOT, ".seo-state");
+// SEO_STATE_BRANCH overrides the name, so the code can be tried against a throwaway branch.
+export const STATE_BRANCH = process.env.SEO_STATE_BRANCH || "seo-state";
+export const STATE_DIR = path.join(ROOT, process.env.SEO_STATE_DIR || ".seo-state");
 const LOCAL_DIR = path.join(ROOT, ".seo-research");
 
 const git = (args: string[], cwd = ROOT) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

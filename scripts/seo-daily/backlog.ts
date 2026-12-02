@@ -39,7 +39,7 @@ async function main() {
   for (const old of loadBacklog(file)) {
     if (old.status !== "in-review" && old.status !== "rejected" && !old.reason?.startsWith("intent overlap")) continue;
     const item = items.find((i) => i.targetQuery === old.targetQuery);
-    if (item && item.status === "candidate") Object.assign(item, { status: old.status, reason: old.reason });
+    if (item && item.status === "candidate") Object.assign(item, { status: old.status, reason: old.reason, updates: old.updates });
   }
 
   if (evidence) console.log(`Search data collected ${evidence.generatedAt.slice(0, 10)}.${evidence.problems.length ? ` Not read: ${evidence.problems.join("; ")}` : ""}`);
