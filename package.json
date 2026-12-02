@@ -6,6 +6,8 @@
   "scripts": {
     "seo:index": "node scripts/build-seo-index.mjs",
     "seo:research": "tsx scripts/seo-daily/research.ts",
+    "seo:topics": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/backlog.ts",
+    "seo:state": "tsx scripts/seo-daily/state.ts",
     "seo:generate": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/generate.ts",
     "dev": "node scripts/build-seo-index.mjs && esbuild server.ts --bundle --platform=node --format=esm --packages=external --sourcemap --log-level=warning --outfile=dist/dev-server.mjs && node --enable-source-maps dist/dev-server.mjs",
     "dev:tsx": "node scripts/build-seo-index.mjs && tsx server.ts",
@@ -16,7 +18,7 @@
     "start:prod": "NODE_ENV=production node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "node scripts/build-seo-index.mjs && tsc --noEmit && tsx scripts/seo-daily/check.ts",
-    "test": "node scripts/build-seo-index.mjs && tsx --test --test-reporter=spec scripts/seo-daily/tests/checks.test.ts scripts/seo-daily/tests/report.test.ts scripts/seo-daily/tests/evaluate.test.ts",
+    "test": "node scripts/build-seo-index.mjs && tsx --test --test-reporter=spec scripts/seo-daily/tests/checks.test.ts scripts/seo-daily/tests/report.test.ts scripts/seo-daily/tests/evaluate.test.ts scripts/seo-daily/tests/topics.test.ts",
     "images": "node scripts/optimize-images.mjs",
     "postinstall": "prisma generate && node scripts/build-seo-index.mjs",
     "db:migrate": "prisma migrate dev",

@@ -27,10 +27,13 @@ import { renderPage } from "../../src/seo/layout";
 import { LINK_SOURCE_PAGES, SEO_PAGES, findSeoPage, inboundLinkCount, isLinkablePath } from "../../src/seo/registry";
 import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import { CONFIG } from "./config";
-import { buildContext } from "./context";
+import { buildContext, knownPages } from "./context";
 import { evaluateRuns, feedbackFor, gate, qualityReport } from "./evaluate";
 import { buildReport } from "./report";
-import { REJECTED_FILE, loadEvidence, logRejected, rejectedTitles, searchConsoleEvidence } from "./research";
+import { intentOverlap, overlapReport, type OverlapResult } from "./overlap";
+import { loadEvidence, logRejected, rejectedFile, rejectedTitles, searchConsoleEvidence } from "./research";
+import { stateFile } from "./state";
+import { EXCLUSIONS, SOURCE_NAMES, evidenceLine, loadBacklog, ranked, saveBacklog, underWeeklyCap, type BacklogItem } from "./topics";
 import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
 
 const MODEL = process.env.SEO_MODEL || "claude-opus-5-5";
@@ -228,13 +231,53 @@ async function ask(client: Anthropic, prompt: string) {
   return response.parsed_output;
 }
 
+/** A run that correctly writes nothing: say why and stop. Exit code 4 tells the caller it is not an error. */
+function nothingToWrite(reason: string): never {
+  console.log(`No page written: ${reason}.`);
+  process.exit(4);
+}
+
 async function main() {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error("ANTHROPIC_API_KEY is not set. Put it in .env or the environment.");
   }
   const client = new Anthropic();
   const updated = new Date().toISOString().slice(0, 10);
-  const topic = option("--topic");
+  // Topic stage. The topic comes from the backlog; --topic names one by hand, for testing.
+  const manualTopic = option("--topic");
+  const backlogFile = stateFile("backlog.json");
+  let backlog: BacklogItem[] = [];
+  let chosen: { item: BacklogItem; overlap: OverlapResult } | undefined;
+  if (!manualTopic) {
+    const recent = (process.env.SEO_RECENT_PR_DATES || "").split("\n").map((d) => d.trim()).filter(Boolean);
+    if (!underWeeklyCap(recent)) nothingToWrite(`the weekly cap of ${CONFIG.topics.weeklyCap} pages is reached (${recent.length} opened recently)`);
+    backlog = loadBacklog(backlogFile);
+    if (!backlog.length) throw new Error("there is no backlog yet; run `npm run seo:topics` first");
+    const pages = knownPages(avoid);
+    const candidates = ranked(backlog).slice(0, CONFIG.topics.selectionAttempts);
+    for (const item of candidates) {
+      const overlap = await intentOverlap(client, item, pages);
+      if (!overlap.collision) {
+        chosen = { item, overlap };
+        break;
+      }
+      const c = overlap.collision;
+      item.status = c.path.startsWith("(open pull request)") ? "in-review" : "covered";
+      item.reason = `intent overlap of ${c.similarity} with ${c.path}: ${c.reason}`;
+      console.error(`Topic "${item.targetQuery}" skipped: ${item.reason}`);
+    }
+    if (!flag("--dry-run")) saveBacklog(backlogFile, backlog);
+    if (!chosen) {
+      nothingToWrite(candidates.length ? `the ${candidates.length} strongest candidates all overlap existing pages` : "no backlog item clears the demand threshold");
+    }
+    console.error(`Topic: "${chosen!.item.targetQuery}" (${SOURCE_NAMES[chosen!.item.source]}). ${evidenceLine(chosen!.item)}`);
+  }
+  const item = chosen?.item;
+  const topic =
+    manualTopic ??
+    `the search query "${item!.targetQuery}".${item!.supportingQueries.length ? ` The page should also answer these closely related searches: ${item!.supportingQueries.join("; ")}.` : ""}${
+      item!.angle ? ` What the page should cover: ${item!.angle}` : ""
+    } The topic is fixed: write about this and nothing else.`;
 
   // Writer stage: one attempt, plus one retry if the structural checks fail.
   async function write(feedback?: { page: unknown; errors: string[] }) {
@@ -244,6 +287,8 @@ async function main() {
       // `evidence` is for the reviewer only; it is not part of the page.
       const { evidence: reason, ...content } = answer;
       const draft: GeneratedPageContent = { ...content, updated };
+      // The target query is the backlog item's, not whatever the writer reports.
+      if (item) draft.targetQueries = [item.targetQuery, ...item.supportingQueries];
       const results = runChecks(draft, context);
       const errors = problemsOf(results);
       if (!errors.length) return { page: draft, checks: results, why: reason, answer };
@@ -259,7 +304,7 @@ async function main() {
     evaluateRuns(client, {
       page: toSeoPage(p, isLinkablePath),
       targetQuery: p.targetQueries[0],
-      evidence: searchConsoleEvidence(p.targetQueries[0]),
+      evidence: item ? evidenceLine(item) : searchConsoleEvidence(p.targetQueries[0]),
       otherPages: SEO_PAGES,
     });
 
@@ -307,10 +352,18 @@ async function main() {
   const priceCheck = checks.find((c) => c.id === "price")!;
   const report = buildReport({
     page: { url: `${SITE_URL}${generatedPath(page.slug)}`, title: page.title, description: page.description, model: MODEL },
-    topic: {
-      notRun: `Topic selection from a backlog is not built yet (planned as PR C). The writer chose this topic itself. Target queries it wrote for: ${page.targetQueries.join("; ")}. Its own stated reason, not verified: ${why}`,
-    },
-    overlap: { notRun: "The comparison by intent and the Search Console check are not built yet (planned as PR C). Only the shared-words test in the table below ran." },
+    topic: item
+      ? {
+          targetQuery: item.targetQuery,
+          supportingQueries: item.supportingQueries,
+          source: SOURCE_NAMES[item.source],
+          evidence: evidenceLine(item),
+          exclusionsTested: [...EXCLUSIONS, "an existing page already ranks for it (Search Console, per URL)", "shared-words overlap with an existing page"],
+        }
+      : { notRun: `The topic was given by hand with --topic, so no backlog item or search evidence stands behind it. Topic given: ${manualTopic}. The writer's own stated reason, not verified: ${why}` },
+    overlap: chosen
+      ? overlapReport(chosen.overlap, chosen.item)
+      : { notRun: "The topic was given by hand with --topic, so the comparison by intent and the Search Console check did not run. Only the shared-words test in the table below ran." },
     checks,
     quality: scorecard.quality,
     claims: scorecard.claims,
@@ -336,8 +389,18 @@ ${report}`);
   // report a pull request would have carried, and is not tried again.
   if (rejected) {
     logRejected({ date: updated, targetQuery: page.targetQueries[0], title: page.title, slug: page.slug, failedOn: gate(evaluation).failedOn, report });
-    console.error(`Rejected: "${page.title}" failed the quality gate twice. Logged in ${path.relative(ROOT, REJECTED_FILE)}; nothing was written.`);
+    if (item) {
+      item.status = "rejected";
+      item.reason = `failed the quality gate twice on ${updated}: ${gate(evaluation).failedOn.join("; ")}`;
+      saveBacklog(backlogFile, backlog);
+    }
+    console.error(`Rejected: "${page.title}" failed the quality gate twice. Logged in ${path.relative(ROOT, rejectedFile())}; nothing was written.`);
     process.exit(3);
+  }
+  if (item) {
+    item.status = "in-review";
+    item.reason = `pull request opened on ${updated} for /${page.slug}/`;
+    saveBacklog(backlogFile, backlog);
   }
 
   const file = path.join(ROOT, "src", "seo", "generated", `${page.slug}.json`);
