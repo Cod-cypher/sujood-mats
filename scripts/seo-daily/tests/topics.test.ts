@@ -8,6 +8,7 @@ import { CONFIG } from "../config";
 import { decide, overlapReport } from "../overlap";
 import type { Evidence } from "../research";
 import {
+  afterCollision,
   applyClassification,
   applyRules,
   collect,
@@ -255,4 +256,30 @@ test("weekly cap: a page may be written while fewer than the cap were opened in 
   assert.equal(underWeeklyCap([days(1), days(3), days(6)], now, 3), false);
   assert.equal(underWeeklyCap([days(1), days(3), days(8)], now, 3), true, "a page older than 7 days does not count");
   assert.equal(CONFIG.topics.weeklyCap, 3);
+});
+
+// --- A candidate that overlaps an existing page by intent ------------------------------
+
+test("a Search Console candidate that overlaps a page becomes an update candidate for that page, with its evidence", () => {
+  const item = find(built(), "can you wash prayer mat in washing machine");
+  const next = afterCollision(item, { path: "/how-to-clean-a-prayer-mat/", similarity: 72, reason: "Covers cleaning by material." });
+  assert.equal(next.status, "update-candidate");
+  assert.equal(next.updates, "/how-to-clean-a-prayer-mat/");
+  assert.match(next.reason!, /^intent overlap of 72 with \/how-to-clean-a-prayer-mat\//);
+  assert.match(next.reason!, /"can you wash prayer mat in washing machine": 9 impressions, 0 clicks, average position 10\.3 over 90 days/);
+});
+
+test("a topic with no measured demand that overlaps a page is marked covered, not an update candidate", () => {
+  const next = afterCollision(find(built(), "prayer mat with instructions"), { path: "/prayer-mats-for-kids/", similarity: 80, reason: "Same question." });
+  assert.equal(next.status, "covered");
+  assert.equal(next.updates, undefined);
+});
+
+test("a topic that overlaps an open pull request waits for that review", () => {
+  const next = afterCollision(find(built(), "can you wash prayer mat in washing machine"), { path: "(open pull request) New guide: washing a prayer mat", similarity: 95, reason: "Same page." });
+  assert.equal(next.status, "in-review");
+});
+
+test("the per-URL rule also names the page to improve", () => {
+  assert.equal(find(built(), "orthopedic prayer mat").updates, "/orthopedic-prayer-mats/");
 });

@@ -7,6 +7,7 @@
 // in src/seo/generated/<slug>.json, never as HTML: this file builds the HTML and escapes
 // every piece of text, so nothing the model wrote reaches the page unescaped.
 
+import { PRODUCTS } from "../data";
 import { esc } from "./escape";
 import type { Faq, SeoPage } from "./types";
 
@@ -55,9 +56,38 @@ export interface GeneratedPageContent {
   faqs: Faq[];
   /** Links to this page from older ones. */
   inboundLinks?: InboundLink[];
+
+  // Recorded by the pipeline when the page is written. Older pages do not have them.
+  /** The search query the page was written to answer. */
+  targetQuery?: string;
+  /** Closely related searches the page also answers. */
+  supportingQueries?: string[];
+  /** Where the topic came from: "Search Console", "autocomplete", "competitor sitemap" or "manual list". */
+  topicSource?: string;
+  /** The evidence behind the topic when it was chosen (impressions and positions, seeds, or competitor URLs). */
+  evidence?: Record<string, unknown>;
+  /** Catalogue IDs of the products the page refers to. */
+  productIds?: string[];
 }
 
 export const generatedPath = (slug: string) => `/${slug}/`;
+
+// A price is never typed into a page. The text says {{price:<catalogue id>}} and the
+// current price from the catalogue is filled in whenever the site is built.
+const PRICE_TOKEN = /{{price:([^}]*)}}/g;
+
+/** Catalogue IDs named by the {{price:id}} tokens in a piece of text. */
+export const priceTokens = (text: string) => [...text.matchAll(PRICE_TOKEN)].map((m) => m[1].trim());
+
+/** Replace every {{price:id}} with that product's current price, e.g. "$185". */
+export function withPrices(text: string): string {
+  return text.replace(PRICE_TOKEN, (_, id: string) => {
+    const product = PRODUCTS.find((p) => p.id === id.trim());
+    // A page must never show a wrong or missing price, so an unknown ID stops the build.
+    if (!product) throw new Error(`a generated page uses {{price:${id}}}, but the catalogue has no product with that ID`);
+    return `$${product.price}`;
+  });
+}
 
 const INLINE = /\[([^\]]+)\]\((\/[^)\s]*)\)|\*\*([^*]+)\*\*/g;
 
@@ -70,7 +100,8 @@ export function linksIn(text: string): string[] {
  * Escape text, turning [text](/path/) into a link and **text** into bold. A link whose
  * path is not a page on this site is rendered as plain text.
  */
-function inline(text: string, isKnownPath: (path: string) => boolean): string {
+function inline(raw: string, isKnownPath: (path: string) => boolean): string {
+  const text = withPrices(raw);
   let html = "";
   let last = 0;
   for (const m of text.matchAll(INLINE)) {
@@ -150,13 +181,13 @@ export function toSeoPage(c: GeneratedPageContent, isKnownPath: (path: string) =
     description: c.description,
     kicker: c.kicker,
     h1: c.h1,
-    lede: c.lede,
+    lede: withPrices(c.lede),
     schema: "article",
     updated: c.updated,
     cardTitle: c.cardTitle,
     cardBlurb: c.cardBlurb,
     related: c.related,
-    faqs: c.faqs,
+    faqs: c.faqs.map((f) => ({ question: f.question, answer: withPrices(f.answer) })),
     bodyHtml: `
 ${c.sections
   .map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.blocks.map((b) => block(b, isKnownPath)).join("\n")}`)

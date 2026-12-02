@@ -68,6 +68,8 @@ export interface BacklogItem {
   reason?: string;
   /** One line on what the page would cover, written by the classifier. */
   angle?: string;
+  /** For an update candidate: the existing page that should be improved for this query. */
+  updates?: string;
 }
 
 /** An existing page, as far as topic selection needs to know it. */
@@ -135,14 +137,14 @@ export function searchConsoleVerdict(
   query: string,
   urls: { page: string; impressions: number; position: number }[],
   pages: KnownPage[]
-): { status: "candidate" | "covered" | "update-candidate"; reason: string } {
+): { status: "candidate" | "covered" | "update-candidate"; reason: string; updates?: string } {
   const T = CONFIG.topics;
   const top = urls.find((u) => u.position <= T.topPositionCovered);
   if (top) return { status: "covered", reason: `${top.page} already ranks at position ${top.position} for it` };
   for (const u of urls) {
     const page = pages.find((p) => p.path === u.page);
     if (page && pageMatch(query, page) >= T.dedicatedPageOverlap) {
-      return { status: "update-candidate", reason: `${u.page} is a page about this query but ranks at position ${u.position}; improve that page` };
+      return { status: "update-candidate", updates: u.page, reason: `${u.page} is a page about this query but ranks at position ${u.position}; improve that page` };
     }
   }
   const shown = urls.length ? `; shown instead: ${urls.map((u) => `${u.page} at position ${u.position}`).join(", ")}` : "";
@@ -335,6 +337,28 @@ export function applyClassification(items: BacklogItem[], classified: Awaited<Re
   return result;
 }
 
+// ---- After the intent comparison -------------------------------------------------------
+
+/**
+ * What becomes of a candidate whose question an existing page already answers.
+ * A Search Console query is real demand, so it is never dropped: it becomes an update
+ * candidate for the page it overlaps, carrying its impressions as evidence. A topic from
+ * a source with no measured demand is simply marked as covered.
+ */
+export function afterCollision(item: BacklogItem, collision: { path: string; similarity: number; reason: string }): Pick<BacklogItem, "status" | "reason" | "updates"> {
+  const why = `intent overlap of ${collision.similarity} with ${collision.path}: ${collision.reason}`;
+  if (collision.path.startsWith("(open pull request)")) return { status: "in-review", reason: why };
+  const sc = item.evidence.searchConsole;
+  if (item.source === "search-console" && sc) {
+    return {
+      status: "update-candidate",
+      updates: collision.path,
+      reason: `${why} Improve ${collision.path} for "${item.targetQuery}": ${sc.impressions} impressions, ${sc.clicks} clicks, average position ${sc.position} over ${sc.days} days.`,
+    };
+  }
+  return { status: "covered", reason: why };
+}
+
 // ---- Report ----------------------------------------------------------------------------
 
 /** One line of evidence for an item, for logs and for the pull request. */
@@ -378,8 +402,8 @@ export function summary(items: BacklogItem[]): string {
   });
   const updates = items.filter((i) => i.status === "update-candidate");
   if (updates.length) {
-    lines.push("", `Update candidates: an existing page is about the query but ranks poorly (${updates.length}):`);
-    for (const i of updates) lines.push(`  - ${i.targetQuery}: ${i.reason}`);
+    lines.push("", `Update candidates: an existing page should be improved for the query (${updates.length}):`);
+    for (const i of updates) lines.push(`  - ${i.targetQuery} -> ${i.updates ?? "?"}: ${i.reason}`);
   }
   return lines.join("\n");
 }

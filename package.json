@@ -18,7 +18,7 @@
     "start:prod": "NODE_ENV=production node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "node scripts/build-seo-index.mjs && tsc --noEmit && tsx scripts/seo-daily/check.ts",
-    "test": "node scripts/build-seo-index.mjs && tsx --test --test-reporter=spec scripts/seo-daily/tests/checks.test.ts scripts/seo-daily/tests/report.test.ts scripts/seo-daily/tests/evaluate.test.ts scripts/seo-daily/tests/topics.test.ts",
+    "test": "node scripts/build-seo-index.mjs && tsx --test --test-reporter=spec scripts/seo-daily/tests/checks.test.ts scripts/seo-daily/tests/report.test.ts scripts/seo-daily/tests/evaluate.test.ts scripts/seo-daily/tests/topics.test.ts scripts/seo-daily/tests/writer.test.ts",
     "images": "node scripts/optimize-images.mjs",
     "postinstall": "prisma generate && node scripts/build-seo-index.mjs",
     "db:migrate": "prisma migrate dev",
@@ -26,7 +26,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "seo:check": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/check.ts",
-    "seo:calibrate": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/calibrate.ts"
+    "seo:calibrate": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/calibrate.ts",
+    "seo:score": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/score.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
