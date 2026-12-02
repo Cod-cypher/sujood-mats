@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "seo:index": "node scripts/build-seo-index.mjs",
+    "seo:research": "tsx scripts/seo-daily/research.ts",
     "seo:generate": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/generate.ts",
     "dev": "node scripts/build-seo-index.mjs && esbuild server.ts --bundle --platform=node --format=esm --packages=external --sourcemap --log-level=warning --outfile=dist/dev-server.mjs && node --enable-source-maps dist/dev-server.mjs",
     "dev:tsx": "node scripts/build-seo-index.mjs && tsx server.ts",

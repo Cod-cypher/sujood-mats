@@ -8,7 +8,7 @@
 
 import { esc } from "./escape";
 import { GENERATED_CONTENT } from "./generated/index";
-import { generatedPath, toSeoPage } from "./generatedPage";
+import { generatedPath, toSeoPage, withInboundLinks, type InboundLink } from "./generatedPage";
 import { renderPage } from "./layout";
 import { PRODUCT_PAGES } from "./products";
 import { absoluteUrl } from "./site";
@@ -35,9 +35,9 @@ export const HOME_UPDATED = "2026-09-20";
 
 // Commercial pages. Kept out of GUIDES so /guides/ and its ItemList stay as they are,
 // and listed after the product pages so existing sitemap entries keep their order.
-const SHOP_PAGES: SeoPage[] = [luxuryPrayerMats, velvetPrayerMats];
+const WRITTEN_SHOP_PAGES: SeoPage[] = [luxuryPrayerMats, velvetPrayerMats];
 
-const WRITTEN_GUIDES: SeoPage[] = [
+const HAND_WRITTEN_GUIDES: SeoPage[] = [
   prayerMatGuide,
   orthopedicPrayerMats,
   travelPrayerMats,
@@ -59,11 +59,28 @@ const WRITTEN_GUIDES: SeoPage[] = [
 const linkable = new Set([
   "/",
   "/guides/",
-  ...[...WRITTEN_GUIDES, ...PRODUCT_PAGES, ...SHOP_PAGES].map((p) => p.path),
+  ...[...HAND_WRITTEN_GUIDES, ...PRODUCT_PAGES, ...WRITTEN_SHOP_PAGES].map((p) => p.path),
   ...GENERATED_CONTENT.map((c) => generatedPath(c.slug)),
 ]);
 export const isLinkablePath = (path: string) => linkable.has(path);
-const GENERATED_PAGES: SeoPage[] = GENERATED_CONTENT.map((c) => toSeoPage(c, isLinkablePath));
+
+// Sentences that generated pages add to older pages so those link to them. The older
+// page's file is untouched; the sentence is inserted here, when the page list is built.
+const inbound = new Map<string, InboundLink[]>();
+for (const c of GENERATED_CONTENT) {
+  for (const link of c.inboundLinks ?? []) inbound.set(link.from, [...(inbound.get(link.from) ?? []), link]);
+}
+/** How many such sentences a page already carries. */
+export const inboundLinkCount = (path: string) => inbound.get(path)?.length ?? 0;
+const linked = (p: SeoPage): SeoPage =>
+  inbound.has(p.path) ? { ...p, bodyHtml: withInboundLinks(p.bodyHtml, inbound.get(p.path)!, isLinkablePath) } : p;
+
+const SHOP_PAGES: SeoPage[] = WRITTEN_SHOP_PAGES.map(linked);
+const WRITTEN_GUIDES: SeoPage[] = HAND_WRITTEN_GUIDES.map(linked);
+const GENERATED_PAGES: SeoPage[] = GENERATED_CONTENT.map((c) => linked(toSeoPage(c, isLinkablePath)));
+
+/** Pages that may be given a sentence linking to a new generated page. */
+export const LINK_SOURCE_PAGES: SeoPage[] = [...WRITTEN_GUIDES, ...SHOP_PAGES, ...GENERATED_PAGES];
 
 const GUIDES: SeoPage[] = [...WRITTEN_GUIDES, ...GENERATED_PAGES];
 

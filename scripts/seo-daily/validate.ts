@@ -10,7 +10,12 @@ export interface ValidationContext {
   existing: { path: string; title: string }[];
   /** Real product prices in USD. */
   prices: number[];
+  /** Existing pages that may be given a sentence linking to the new page. */
+  linkSources: { path: string; headings: string[]; inboundCount: number }[];
 }
+
+/** An older page takes at most this many added link sentences in total. */
+export const MAX_INBOUND_PER_PAGE = 4;
 
 // First path segments used by the app itself.
 const RESERVED = new Set(["api", "products", "guides", "images", "fonts", "assets", "admin", "cart", "checkout"]);
@@ -97,7 +102,25 @@ export function validate(c: GeneratedPageContent, ctx: ValidationContext): strin
     if (r === path || !ctx.isLinkablePath(r)) errors.push(`related path ${r} is not another page on this site`);
   }
 
-  for (const m of text.join("\n").matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
+  const inbound = c.inboundLinks ?? [];
+  if (inbound.length > 3) errors.push(`${inbound.length} inbound links; the limit is 3`);
+  if (new Set(inbound.map((l) => l.from)).size < inbound.length) errors.push("two inbound links are on the same existing page; use each page once");
+  for (const l of inbound) {
+    const source = ctx.linkSources.find((s) => s.path === l.from);
+    if (!source || l.from === path) {
+      errors.push(`inbound link: ${l.from} is not an existing guide page`);
+      continue;
+    }
+    if (!source.headings.some((h) => h.trim().toLowerCase() === l.afterHeading.trim().toLowerCase())) {
+      errors.push(`inbound link: ${l.from} has no section headed "${l.afterHeading}"; its sections are: ${source.headings.join(" / ")}`);
+    }
+    if (source.inboundCount >= MAX_INBOUND_PER_PAGE) errors.push(`inbound link: ${l.from} already carries ${source.inboundCount} added links; choose another page or none`);
+    const targets = linksIn(l.sentence);
+    if (targets.length !== 1 || targets[0] !== path) errors.push(`inbound link on ${l.from}: the sentence must contain exactly one link, to ${path}`);
+    if (l.sentence.length < 30 || l.sentence.length > 300) errors.push(`inbound link on ${l.from}: the sentence is ${l.sentence.length} characters; it must be 30 to 300`);
+  }
+
+  for (const m of [...text, ...inbound.map((l) => l.sentence)].join("\n").matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
     const amount = Number(m[1].replace(/,/g, ""));
     if (!ctx.prices.includes(amount)) {
       errors.push(`"${m[0]}" is not the price of any of our products (${ctx.prices.map((p) => `$${p}`).join(", ")}); do not state other prices`);

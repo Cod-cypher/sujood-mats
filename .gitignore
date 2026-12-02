@@ -11,5 +11,9 @@ coverage/
 /node_modules/.prisma
 /generated
 
+# Search research for the daily SEO page: collected data and the Google key
+/.seo-research/
+gsc-key.json
+
 # Built by scripts/build-seo-index.mjs from src/seo/generated/*.json
 /src/seo/generated/index.ts
