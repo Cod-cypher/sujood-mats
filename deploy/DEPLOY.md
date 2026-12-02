@@ -288,6 +288,22 @@ PATH=/usr/local/bin:/usr/bin:/bin
 */15 * * * * bash /opt/sujood-mats/deploy/auto-deploy.sh >> /var/log/sujood-auto-deploy.log 2>&1
 ```
 
+### Choosing topics from search data
+
+Once a week the daily job also collects search data and gives it to Claude when it picks
+the topic. Each pull request says which data supported the topic. Three sources:
+
+- **Google Search Console:** searches the site already appears for. Needs a Google
+  service account key at `/opt/sujood-seo-bot/gsc-key.json` (mode 600), and that
+  account's email added in Search Console under Settings > Users and permissions with
+  "Restricted" access.
+- **Competitor sitemaps:** the sites listed in `scripts/seo-daily/competitors.json`. Edit
+  that file to add or remove one.
+- **Google autocomplete:** what people type after a few seed phrases.
+
+A source that cannot be read is skipped; the page is still written. To refresh by hand
+and see what each source returned: `npm run seo:research -- --force`.
+
 ### Day to day
 
 - **Review:** open the pull request, read the page, merge or close it. Closing rejects

@@ -66,6 +66,10 @@ fi
 
 git checkout -q -b "$BRANCH"
 
+# Search data for choosing the topic. Refreshes itself once a week; the page is still
+# written if this fails.
+npm run --silent seo:research || log "search research failed; choosing the topic without it"
+
 log "writing the page"
 SEO_AVOID="$OPEN_TITLES" npm run --silent seo:generate -- --out-dir "$OUT"
 npm run --silent lint
