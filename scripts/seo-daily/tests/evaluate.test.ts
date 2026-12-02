@@ -131,8 +131,8 @@ test("feedback for the writer names what failed", () => {
   assert.match(lines[0], /Originality 4 is under its floor of 8/);
 });
 
-test("the gate ships switched off and scores each page three times", () => {
-  assert.equal(CONFIG.quality.enforce, false);
+test("the gate is enforced and scores each page three times", () => {
+  assert.equal(CONFIG.quality.enforce, true);
   assert.equal(CONFIG.quality.runs, 3);
 });
 

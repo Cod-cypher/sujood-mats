@@ -1,6 +1,6 @@
 {
   "quality": {
-    "enforce": false,
+    "enforce": true,
     "passMark": 80,
     "floors": {
       "accuracy": 16,

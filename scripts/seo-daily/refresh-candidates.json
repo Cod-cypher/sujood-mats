@@ -5,5 +5,19 @@
     "source": "quality gate calibration",
     "reason": "Scored 65, 67 and 67 of 100 in calibration. The evaluator found it restates the Rawdah product page (Repetition 3 to 4 of 10), is mostly generic (Originality 5 to 7 of 15), and states the Rawdah's specification as the definition of all orthopedic mats (Accuracy 11 to 12 of 20).",
     "searchConsole": "Target query 'orthopedic prayer mat': 270 impressions, 6 clicks, average position 12.3 over 90 days. It is the site's largest query."
+  },
+  {
+    "path": "/prayer-mat-materials-compared/",
+    "recorded": "2026-12-02",
+    "source": "quality gate calibration",
+    "reason": "Failed the gate in the fourth calibration: totals 78, 79 and 81 (median 79, pass mark 80) and Accuracy 14, 15 and 16 (median 15, floor 16).",
+    "sentences": [
+      "A dense core, usually around 12mm: presents the shop's own mat as the norm for all foam mats.",
+      "The table's 'Weight: Heaviest' for foam, and 'foam mats are heavier': doubtful next to a dense wool flatweave.",
+      "Blending it with long-staple cotton adds strength: doubtful, since silk is already a strong fibre.",
+      "most people notice the difference with a mat they use five times a day: an unsupported claim about what people experience.",
+      "A very common set-up is a comfortable mat at home, foam or wool, plus a thin silk mat for the bag: unsupported."
+    ],
+    "searchConsole": "No query evidence recorded for this page."
   }
 ]
