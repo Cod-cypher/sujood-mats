@@ -4,7 +4,7 @@
 //
 // All limits come from config.json; banned phrases from banned-claims.json.
 
-import { allText, generatedPath, linksIn, type GeneratedPageContent } from "../../src/seo/generatedPage";
+import { allText, generatedPath, linksIn, priceTokens, type GeneratedPageContent } from "../../src/seo/generatedPage";
 import { BANNED_CLAIMS, CONFIG } from "./config";
 
 export interface CheckResult {
@@ -269,9 +269,56 @@ export function runChecks(c: GeneratedPageContent, ctx: ValidationContext): Chec
   // Facts
   const units = [...text, ...inbound.map((l) => l.sentence)];
   {
+    // Prices should be {{price:id}} placeholders, filled from the catalogue at build time.
+    // An amount typed into the text is still allowed, but only next to its own product.
     const problems = priceProblems(units, ctx.products);
     const amounts = units.join("\n").match(/\$\s?\d[\d,]*(?:\.\d+)?/g) ?? [];
-    add("price", "Prices", amounts.length ? `${amounts.length} amount(s): ${[...new Set(amounts)].join(", ")}` : "no dollar amounts", "each matches the product named in the same paragraph", problems);
+    const tokens = units.flatMap(priceTokens);
+    for (const field of ["title", "description", "h1", "cardTitle", "cardBlurb"] as const) {
+      if (priceTokens(c[field]).length) problems.push(`${field} contains a price placeholder; prices may only appear in the lede, the body text and FAQ answers`);
+    }
+    add(
+      "price",
+      "Prices",
+      `${tokens.length} from the catalogue at build time${tokens.length ? ` (${[...new Set(tokens)].join(", ")})` : ""}; ${amounts.length ? `${amounts.length} typed into the text: ${[...new Set(amounts)].join(", ")}` : "none typed into the text"}`,
+      "placeholders only; a typed amount must match the product named in the same paragraph",
+      problems
+    );
+  }
+  {
+    // Catalogue IDs: what the page says it refers to must match what it links to and prices.
+    const ids = c.productIds;
+    const catalogue = new Map(ctx.products.map((p) => [p.id, p]));
+    const linked = ctx.products.filter((p) => [...units.flatMap(linksIn), ...c.related].includes(`/products/${p.slug}/`));
+    const priced = [...new Set(units.flatMap(priceTokens))];
+    const problems: string[] = [];
+    for (const id of priced) {
+      if (!catalogue.has(id)) problems.push(`{{price:${id}}} names no product; the catalogue IDs are ${[...catalogue.keys()].join(", ")}`);
+    }
+    if (ids) {
+      for (const id of ids) {
+        if (!catalogue.has(id)) problems.push(`productIds lists "${id}", which is not a catalogue ID (${[...catalogue.keys()].join(", ")})`);
+      }
+      for (const p of linked) {
+        if (!ids.includes(p.id)) problems.push(`the page links to /products/${p.slug}/ but productIds does not list its ID, "${p.id}"`);
+      }
+      for (const id of priced) {
+        if (catalogue.has(id) && !ids.includes(id)) problems.push(`the page shows the price of "${id}" but productIds does not list it`);
+      }
+      for (const id of ids) {
+        const p = catalogue.get(id);
+        if (p && !linked.includes(p) && !priced.includes(id) && !units.join("\n").toLowerCase().includes(p.name.toLowerCase().replace(/^the /, ""))) {
+          problems.push(`productIds lists "${id}" but the page never names, links or prices that product`);
+        }
+      }
+    }
+    add(
+      "product-ids",
+      "Catalogue IDs",
+      ids ? (ids.length ? ids.join(", ") : "none referenced") : "not recorded (page predates this field)",
+      "every product link and price belongs to a listed catalogue ID",
+      problems
+    );
   }
   {
     const hits = bannedClaimHits(units, ctx.catalogueText);

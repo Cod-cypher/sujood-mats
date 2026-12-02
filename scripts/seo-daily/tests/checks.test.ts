@@ -40,7 +40,7 @@ passAndFail("title-unique", (p) => (p.title = "Prayer Mat Thickness Guide | Sujo
 passAndFail("description-unique", (p) => (p.description = "How thick a prayer mat should be."));
 passAndFail("word-count", (p) => p.sections.forEach((s) => (s.blocks = [{ type: "paragraph", text: "Short.", items: [] }])));
 passAndFail("sections", (p) => (p.sections = [{ heading: "Only one", blocks: [{ type: "paragraph", text: filler(800), items: [] }] }]));
-passAndFail("faqs", (p) => (p.faqs = []));
+passAndFail("faqs", (p) => (p.faqs = Array.from({ length: 6 }, (_, i) => ({ question: `Question ${i}?`, answer: "An answer." }))));
 passAndFail("fields", (p) => (p.kicker = ""));
 passAndFail("internal-links", (p) => (p.sections[0].blocks[0].text += " See [this](/no-such-page/)."));
 passAndFail("related", (p) => (p.related = ["/no-such-page/", "/wool-prayer-mats/"]));

@@ -12,7 +12,7 @@ import { generatedPath } from "../../src/seo/generatedPage";
 import { buildContext } from "./context";
 import { runChecks } from "./validate";
 
-const BLOCKING = new Set(["price", "banned-claims", "internal-links", "related"]);
+const BLOCKING = new Set(["price", "product-ids", "banned-claims", "internal-links", "related"]);
 
 let blocking = 0;
 let warnings = 0;

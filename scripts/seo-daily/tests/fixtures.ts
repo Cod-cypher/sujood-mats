@@ -93,6 +93,7 @@ export function goodPage(): GeneratedPageContent {
       { question: "Do I need a prayer mat on carpet?", answer: "Many people use one for a clean, dedicated place. Views on the details differ." },
       { question: "How do I get creases out of a mat?", answer: "Lay it flat and let it settle for a day or two." },
     ],
+    productIds: ["rawdah-ortho"],
     inboundLinks: [
       {
         from: "/wool-prayer-mats/",

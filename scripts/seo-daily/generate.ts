@@ -63,6 +63,7 @@ const PageSchema = z.object({
       'One or two sentences for the reviewer: which items in the search data support this topic, quoting the queries and numbers. "None" if no search data was given or none of it fits.'
     ),
   related: z.array(z.string()).describe("Two to five paths of existing pages to show as related guides"),
+  productIds: z.array(z.string()).describe("Catalogue ids of every product the page names, links to or prices. Empty if it refers to none."),
   sections: z.array(
     z.object({
       heading: z.string(),
@@ -105,18 +106,24 @@ Readers are Muslims shopping for a prayer mat for themselves or as a gift, in En
 Style, matching the pages already on the site:
 - Plain, direct sentences. No hype, no filler, no "in today's world" openings. Say the useful thing first.
 - British/international spelling is fine; be consistent.
-- 800 to 1,200 words in total, in at least four sections, plus three to five FAQs. FAQ answers are two or three sentences of plain text that stand on their own.
+- Length follows the question. A narrow question deserves a short page: answer it fully and stop. Anything from ${CONFIG.checks.wordsMin} to ${CONFIG.checks.wordsMax} words is acceptable, in at least ${CONFIG.checks.sectionsMin} sections. Never add a section to reach a length.
+- Answer the question in the first lines of the page, then explain.
 - Headings are short and in sentence case.
+- FAQs are optional: none to ${CONFIG.checks.faqsMax}. Include one only when it is a real follow-up question a reader of this page would still have, and take them from the closely related searches you are given when there are any. Do not restate the body as questions. An answer is two or three sentences of plain text that stands on its own.
 
 Accuracy matters more than anything else here, because the shop publishes this under its own name:
 - Facts about our products (names, prices, materials, thickness, sizes, colours, warranty) come only from the catalogue in the user message. Do not invent a product, a colour, a price, a discount, a delivery time, a review or a certification. If the catalogue does not say it, do not claim it.
+- Never type a price. Where a price belongs, write {{price:ID}} with the product's catalogue id, for example {{price:rawdah-ortho}}; the current price is filled in when the site is built. Use it only in the lede, body text or an FAQ answer, next to the product it belongs to.
+- List in productIds the catalogue id of every product the page names, links to or prices, and no others.
 - General statements about materials, care and use should be things that are widely known and true. Leave out anything you are unsure of.
+- No testimony: never say what customers, parents or other people say, feel, find or report, unless the catalogue says it. No statistics, percentages or precise figures you cannot support. A hedged statement about what is typical is fine when it is true.
+- Do not use the words in the catalogue that make medical claims ("medical-grade", "joint relief") even though the catalogue uses them.
 - Make no medical promises. You can say cushioning is easier on knees; you cannot say a mat treats or cures anything.
 - This is a shop, not a religious authority. Do not give religious rulings. Where a practical point touches on one (for example what a mat must be like to pray on), say plainly that views differ and a reader should ask a scholar they trust.
 
 Links:
 - Inside paragraph text and list items, write an internal link as [link text](/path/) and bold as **text**. No other markup, and no HTML.
-- Link only to paths from the list of existing pages. Include at least three such links where they help the reader, and mention our own mats only where they fit the topic. It is fine for a page to be mostly general advice.
+- Link only to paths from the list of existing pages. Include at least ${CONFIG.checks.internalLinksMin} such links. Each link must belong to the sentence it sits in: the reader of that sentence should want what the linked page offers. Do not add a link just to have one. Mention our own mats only where they fit the topic; it is fine for a page to be mostly general advice.
 - FAQ questions and answers, the title, description and lede are plain text with no markup.
 
 Links from existing pages to the new one (inboundLinks):
@@ -151,9 +158,10 @@ function evidencePrompt(): string {
 
 function userPrompt(topic: string | undefined, previous?: { page: unknown; errors: string[] }): string {
   const catalogue = PRODUCTS.map((p) => ({
+    id: p.id,
+    pricePlaceholder: `{{price:${p.id}}}`,
     name: p.name,
     page: productPath(p.slug),
-    priceUsd: p.price,
     tagline: p.tagline,
     description: p.description,
     material: p.material,
@@ -286,7 +294,14 @@ async function main() {
       const { evidence: reason, ...content } = answer;
       const draft: GeneratedPageContent = { ...content, updated };
       // The target query is the backlog item's, not whatever the writer reports.
-      if (item) draft.targetQueries = [item.targetQuery, ...item.supportingQueries];
+      if (item) {
+        draft.targetQueries = [item.targetQuery, ...item.supportingQueries];
+        // Recorded from the backlog item, so the page file says where its topic came from.
+        draft.targetQuery = item.targetQuery;
+        draft.supportingQueries = item.supportingQueries;
+        draft.topicSource = SOURCE_NAMES[item.source];
+        draft.evidence = item.evidence;
+      }
       const results = runChecks(draft, context);
       const errors = problemsOf(results);
       if (!errors.length) return { page: draft, checks: results, why: reason, answer };
@@ -366,8 +381,8 @@ async function main() {
     quality: scorecard.quality,
     claims: scorecard.claims,
     products: {
-      ids: mentioned.map((p) => p.id),
-      priceRendering: `${priceCheck.measured}. Prices are written in the text and checked against the catalogue; rendering them from the catalogue at build time is planned as PR D.`,
+      ids: page.productIds ?? mentioned.map((p) => p.id),
+      priceRendering: `${priceCheck.measured}. A price is stored as a {{price:id}} placeholder and filled in from the catalogue each time the site is built, so it follows the catalogue.`,
     },
     images: { none: "Generated pages are text only until image support is built (planned as PR G)." },
     links: { out: linksOut, inbound },
