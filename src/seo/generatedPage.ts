@@ -22,6 +22,20 @@ export interface GeneratedSection {
   blocks: GeneratedBlock[];
 }
 
+/**
+ * A sentence added to an older page so that it links to this one. The older page's own
+ * file is not edited: the sentence lives in the new page's JSON and is inserted when the
+ * older page is rendered, so removing the new page removes the link with it.
+ */
+export interface InboundLink {
+  /** Path of the existing page that gets the sentence. */
+  from: string;
+  /** The h2 heading of the section it is added to, as the reader sees it. */
+  afterHeading: string;
+  /** One sentence containing a [text](/this-page/) link. */
+  sentence: string;
+}
+
 export interface GeneratedPageContent {
   /** URL slug without slashes, e.g. "prayer-mat-for-ramadan". */
   slug: string;
@@ -39,6 +53,8 @@ export interface GeneratedPageContent {
   related: string[];
   sections: GeneratedSection[];
   faqs: Faq[];
+  /** Links to this page from older ones. */
+  inboundLinks?: InboundLink[];
 }
 
 export const generatedPath = (slug: string) => `/${slug}/`;
@@ -76,6 +92,42 @@ ${b.items.map((item) => `        <li>${inline(item, isKnownPath)}</li>`).join("\
       </ul>`;
   }
   return `      <p>${inline(b.text, isKnownPath)}</p>`;
+}
+
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e])
+    .replace(/\s+/g, " ")
+    .trim();
+const sameHeading = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The h2 sections of a page body: heading and text as the reader sees them, and where each ends. */
+export function sectionsOf(bodyHtml: string): { heading: string; text: string; end: number }[] {
+  const heads = [...bodyHtml.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)];
+  return heads.map((m, i) => {
+    const end = i + 1 < heads.length ? heads[i + 1].index : bodyHtml.length;
+    return { heading: plain(m[1]), text: plain(bodyHtml.slice(m.index + m[0].length, end)), end };
+  });
+}
+
+/**
+ * Add inbound-link sentences to a page body, each as a paragraph at the end of its
+ * section. A sentence whose section no longer exists goes at the end of the page.
+ */
+export function withInboundLinks(bodyHtml: string, links: InboundLink[], isKnownPath: (path: string) => boolean): string {
+  let html = bodyHtml;
+  for (const link of links) {
+    const section = sectionsOf(html).find((s) => sameHeading(s.heading, link.afterHeading));
+    const upTo = html.slice(0, section?.end ?? html.length).trimEnd();
+    // A section that closes with a boxed card (usually a product call-out) gets the
+    // sentence before the card, so it stays with the text it belongs to.
+    const card = upTo.endsWith("</div>") ? upTo.lastIndexOf('<div class="card"') : -1;
+    const at = card >= 0 ? upTo.slice(0, card).trimEnd().length : upTo.length;
+    html = `${html.slice(0, at)}\n      <p>${inline(link.sentence, isKnownPath)}</p>\n${html.slice(at).replace(/^\s*\n/, "\n")}`;
+  }
+  return html;
 }
 
 /** All visible text of a page, for word counts and fact checks. */
