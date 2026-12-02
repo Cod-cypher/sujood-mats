@@ -1,21 +1,43 @@
-// Checks a generated page before it is written to disk. Returns a list of problems in
-// plain words; the generator feeds them back to the model for one retry.
+// Structural checks for a generated page. Each check returns one row with what was
+// measured, the limit and pass or fail, so the pull request table is built straight from
+// the results. `problems` are the sentences fed back to the writer for its one retry.
+//
+// All limits come from config.json; banned phrases from banned-claims.json.
 
 import { allText, generatedPath, linksIn, type GeneratedPageContent } from "../../src/seo/generatedPage";
+import { BANNED_CLAIMS, CONFIG } from "./config";
+
+export interface CheckResult {
+  /** Stable id, used by tests and by seo:check. */
+  id: string;
+  /** Row label in the report. */
+  name: string;
+  measured: string;
+  limit: string;
+  pass: boolean;
+  problems: string[];
+}
+
+export interface CatalogueProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+}
 
 export interface ValidationContext {
   /** Paths a page may link to. */
   isLinkablePath: (path: string) => boolean;
-  /** Every page that already exists or is waiting in an open pull request. */
-  existing: { path: string; title: string }[];
-  /** Real product prices in USD. */
-  prices: number[];
+  /** Every other page that exists or is waiting in an open pull request. */
+  existing: { path: string; title: string; description?: string }[];
+  products: CatalogueProduct[];
+  /** Everything the shop itself states about its products, lower case. A banned phrase found here is allowed. */
+  catalogueText: string;
   /** Existing pages that may be given a sentence linking to the new page. */
   linkSources: { path: string; headings: string[]; inboundCount: number }[];
+  /** Section headings of the most recent generated pages, newest first. */
+  recentPages: { path: string; headings: string[] }[];
 }
-
-/** An older page takes at most this many added link sentences in total. */
-export const MAX_INBOUND_PER_PAGE = 4;
 
 // First path segments used by the app itself.
 const RESERVED = new Set(["api", "products", "guides", "images", "fonts", "assets", "admin", "cart", "checkout"]);
@@ -32,7 +54,7 @@ const keywords = (text: string) =>
       .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w))
   );
 
-/** Share of topic words two titles have in common (0 to 1). */
+/** Share of topic words two phrases have in common (0 to 1). */
 export function overlap(a: string, b: string): number {
   const x = keywords(a);
   const y = keywords(b);
@@ -41,93 +63,243 @@ export function overlap(a: string, b: string): number {
   return shared / (x.size + y.size - shared);
 }
 
-export const wordCount = (c: GeneratedPageContent) =>
-  allText(c).join(" ").split(/\s+/).filter(Boolean).length;
+export const wordCount = (c: GeneratedPageContent) => allText(c).join(" ").split(/\s+/).filter(Boolean).length;
 
-export function validate(c: GeneratedPageContent, ctx: ValidationContext): string[] {
-  const errors: string[] = [];
-  const path = generatedPath(c.slug);
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const range = (min: number, max: number) => `${min} to ${max}`;
+const pct = (n: number) => `${Math.round(n * 100)}%`;
 
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.slug) || c.slug.length > 60) {
-    errors.push(`slug "${c.slug}" must be lowercase words joined by hyphens, at most 60 characters`);
-  }
-  if (RESERVED.has(c.slug)) errors.push(`slug "${c.slug}" is reserved by the site`);
-  if (ctx.existing.some((p) => p.path === path)) errors.push(`a page already exists at ${path}`);
-
-  for (const p of ctx.existing) {
-    const titleLike = p.title.split("|")[0];
-    if (overlap(c.title.split("|")[0], titleLike) >= 0.7 || overlap(c.slug, p.path) >= 0.7) {
-      errors.push(`topic is too close to the existing page ${p.path} ("${titleLike.trim()}"); pick a different topic`);
+/** A dollar amount must be the price of a product named in the same paragraph. */
+function priceProblems(units: string[], products: CatalogueProduct[]): string[] {
+  const problems: string[] = [];
+  for (const unit of units) {
+    const amounts = [...unit.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)];
+    if (!amounts.length) continue;
+    const lower = unit.toLowerCase();
+    const named = products.filter(
+      (p) => lower.includes(p.name.toLowerCase().replace(/^the /, "")) || unit.includes(`/products/${p.slug}/`)
+    );
+    for (const m of amounts) {
+      const amount = Number(m[1].replace(/,/g, ""));
+      if (!named.length) {
+        problems.push(`"${m[0]}" appears in a paragraph that names none of our products; a price may only be stated next to the product it belongs to`);
+      } else if (!named.some((p) => p.price === amount)) {
+        problems.push(`"${m[0]}" is not the price of ${named.map((p) => `${p.name} ($${p.price})`).join(" or ")}, named in the same paragraph`);
+      }
     }
   }
-
-  if (c.title.length > 60) errors.push(`title is ${c.title.length} characters; the limit is 60`);
-  if (c.description.length < 120 || c.description.length > 160) {
-    errors.push(`description is ${c.description.length} characters; it must be 120 to 160`);
-  }
-  if (c.cardBlurb.length > 40) errors.push(`cardBlurb is ${c.cardBlurb.length} characters; the limit is 40`);
-  for (const field of ["title", "description", "kicker", "h1", "lede", "cardTitle", "cardBlurb"] as const) {
-    if (!c[field].trim()) errors.push(`${field} is empty`);
-  }
-
-  if (c.sections.length < 4) errors.push(`only ${c.sections.length} sections; at least 4 are needed`);
-  for (const s of c.sections) {
-    if (!s.heading.trim()) errors.push("a section has an empty heading");
-    if (!s.blocks.length) errors.push(`section "${s.heading}" has no content`);
-    for (const b of s.blocks) {
-      if (b.type === "paragraph" && !b.text.trim()) errors.push(`section "${s.heading}" has an empty paragraph`);
-      if (b.type === "list" && b.items.length < 2) errors.push(`a list in section "${s.heading}" has fewer than 2 items`);
-    }
-  }
-
-  if (c.faqs.length < 3) errors.push(`only ${c.faqs.length} FAQs; at least 3 are needed`);
-  for (const f of c.faqs) {
-    if (!f.question.trim() || !f.answer.trim()) errors.push("an FAQ has an empty question or answer");
-    // FAQ text is shown as plain text, so link or bold markup would appear literally.
-    if (/\[[^\]]+\]\(|\*\*/.test(f.question + f.answer)) errors.push(`FAQ "${f.question}" contains link or bold markup; FAQs are plain text`);
-  }
-
-  const words = wordCount(c);
-  if (words < 700 || words > 1600) errors.push(`page is ${words} words; it must be 700 to 1600`);
-
-  const text = allText(c);
-  for (const link of new Set(text.flatMap(linksIn))) {
-    if (link === path) errors.push(`the page links to itself (${link})`);
-    else if (!ctx.isLinkablePath(link)) errors.push(`link target ${link} is not a page on this site`);
-  }
-  if (new Set(text.flatMap(linksIn)).size < 3) errors.push("fewer than 3 internal links in the text");
-
-  if (c.related.length < 2 || c.related.length > 5) errors.push(`related has ${c.related.length} paths; it needs 2 to 5`);
-  for (const r of c.related) {
-    if (r === path || !ctx.isLinkablePath(r)) errors.push(`related path ${r} is not another page on this site`);
-  }
-
-  const inbound = c.inboundLinks ?? [];
-  if (inbound.length > 3) errors.push(`${inbound.length} inbound links; the limit is 3`);
-  if (new Set(inbound.map((l) => l.from)).size < inbound.length) errors.push("two inbound links are on the same existing page; use each page once");
-  for (const l of inbound) {
-    const source = ctx.linkSources.find((s) => s.path === l.from);
-    if (!source || l.from === path) {
-      errors.push(`inbound link: ${l.from} is not an existing guide page`);
-      continue;
-    }
-    if (!source.headings.some((h) => h.trim().toLowerCase() === l.afterHeading.trim().toLowerCase())) {
-      errors.push(`inbound link: ${l.from} has no section headed "${l.afterHeading}"; its sections are: ${source.headings.join(" / ")}`);
-    }
-    if (source.inboundCount >= MAX_INBOUND_PER_PAGE) errors.push(`inbound link: ${l.from} already carries ${source.inboundCount} added links; choose another page or none`);
-    const targets = linksIn(l.sentence);
-    if (targets.length !== 1 || targets[0] !== path) errors.push(`inbound link on ${l.from}: the sentence must contain exactly one link, to ${path}`);
-    if (l.sentence.length < 30 || l.sentence.length > 300) errors.push(`inbound link on ${l.from}: the sentence is ${l.sentence.length} characters; it must be 30 to 300`);
-  }
-
-  for (const m of [...text, ...inbound.map((l) => l.sentence)].join("\n").matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
-    const amount = Number(m[1].replace(/,/g, ""));
-    if (!ctx.prices.includes(amount)) {
-      errors.push(`"${m[0]}" is not the price of any of our products (${ctx.prices.map((p) => `$${p}`).join(", ")}); do not state other prices`);
-    }
-  }
-
-  if (!c.targetQueries.length) errors.push("targetQueries is empty");
-
-  return [...new Set(errors)];
+  return problems;
 }
+
+/** Banned phrases in the text, except those the shop's own catalogue states. */
+export function bannedClaimHits(units: string[], catalogueText: string): { category: string; phrase: string }[] {
+  const hits: { category: string; phrase: string }[] = [];
+  const text = units.join("\n");
+  for (const [category, patterns] of Object.entries(BANNED_CLAIMS)) {
+    for (const pattern of patterns) {
+      for (const m of text.matchAll(new RegExp(pattern, "gi"))) {
+        const phrase = m[0].toLowerCase();
+        if (!catalogueText.includes(phrase) && !hits.some((h) => h.phrase === phrase)) hits.push({ category, phrase });
+      }
+    }
+  }
+  return hits;
+}
+
+/** Share of `headings` that have a near-identical heading in `other` (0 to 1). */
+export function sharedHeadings(headings: string[], other: string[]): number {
+  if (!headings.length) return 0;
+  const matched = headings.filter((h) => other.some((o) => overlap(h, o) >= CONFIG.checks.sameness.headingMatch));
+  return matched.length / headings.length;
+}
+
+export function runChecks(c: GeneratedPageContent, ctx: ValidationContext): CheckResult[] {
+  const L = CONFIG.checks;
+  const path = generatedPath(c.slug);
+  const text = allText(c);
+  const inbound = c.inboundLinks ?? [];
+  const results: CheckResult[] = [];
+  const add = (id: string, name: string, measured: string, limit: string, problems: string[]) =>
+    results.push({ id, name, measured, limit, pass: problems.length === 0, problems });
+
+  // Slug
+  {
+    const problems: string[] = [];
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.slug) || c.slug.length > L.slugMaxLength) {
+      problems.push(`slug "${c.slug}" must be lowercase words joined by hyphens, at most ${L.slugMaxLength} characters`);
+    }
+    if (RESERVED.has(c.slug)) problems.push(`slug "${c.slug}" is reserved by the site`);
+    if (ctx.existing.some((p) => p.path === path)) problems.push(`a page already exists at ${path}`);
+    add("slug", "Slug", `${c.slug} (${c.slug.length} characters)`, `lowercase-hyphenated, at most ${L.slugMaxLength}, unused`, problems);
+  }
+
+  // Title and description
+  add(
+    "title-length",
+    "Title length",
+    `${c.title.length} characters`,
+    range(L.titleMin, L.titleMax),
+    c.title.length < L.titleMin || c.title.length > L.titleMax
+      ? [`title is ${c.title.length} characters; it must be ${range(L.titleMin, L.titleMax)}`]
+      : []
+  );
+  add(
+    "description-length",
+    "Meta description length",
+    `${c.description.length} characters`,
+    range(L.descriptionMin, L.descriptionMax),
+    c.description.length < L.descriptionMin || c.description.length > L.descriptionMax
+      ? [`description is ${c.description.length} characters; it must be ${range(L.descriptionMin, L.descriptionMax)}`]
+      : []
+  );
+  {
+    const twin = ctx.existing.find((p) => same(p.title, c.title));
+    add("title-unique", "Title unique site-wide", twin ? `same as ${twin.path}` : "unique", "no other page has it", twin ? [`title is identical to the title of ${twin.path}`] : []);
+    const twinD = ctx.existing.find((p) => p.description && same(p.description, c.description));
+    add(
+      "description-unique",
+      "Meta description unique site-wide",
+      twinD ? `same as ${twinD.path}` : "unique",
+      "no other page has it",
+      twinD ? [`description is identical to the description of ${twinD.path}`] : []
+    );
+  }
+
+  // Length and structure
+  {
+    const words = wordCount(c);
+    add("word-count", "Word count", `${words} words`, range(L.wordsMin, L.wordsMax), words < L.wordsMin || words > L.wordsMax ? [`page is ${words} words; it must be ${range(L.wordsMin, L.wordsMax)}`] : []);
+  }
+  {
+    const problems: string[] = [];
+    if (c.sections.length < L.sectionsMin) problems.push(`only ${c.sections.length} sections; at least ${L.sectionsMin} are needed`);
+    for (const s of c.sections) {
+      if (!s.heading.trim()) problems.push("a section has an empty heading");
+      if (!s.blocks.length) problems.push(`section "${s.heading}" has no content`);
+      for (const b of s.blocks) {
+        if (b.type === "paragraph" && !b.text.trim()) problems.push(`section "${s.heading}" has an empty paragraph`);
+        if (b.type === "list" && b.items.length < 2) problems.push(`a list in section "${s.heading}" has fewer than 2 items`);
+      }
+    }
+    add("sections", "Sections", `${c.sections.length}`, `at least ${L.sectionsMin}, none empty`, problems);
+  }
+  {
+    const problems: string[] = [];
+    if (c.faqs.length < L.faqsMin || c.faqs.length > L.faqsMax) problems.push(`${c.faqs.length} FAQs; ${range(L.faqsMin, L.faqsMax)} are needed`);
+    for (const f of c.faqs) {
+      if (!f.question.trim() || !f.answer.trim()) problems.push("an FAQ has an empty question or answer");
+      // FAQ text is shown as plain text, so link or bold markup would appear literally.
+      if (/\[[^\]]+\]\(|\*\*/.test(f.question + f.answer)) problems.push(`FAQ "${f.question}" contains link or bold markup; FAQs are plain text`);
+    }
+    add("faqs", "FAQs", `${c.faqs.length}`, `${range(L.faqsMin, L.faqsMax)}, plain text`, problems);
+  }
+  {
+    const problems: string[] = [];
+    for (const field of ["kicker", "h1", "lede", "cardTitle", "cardBlurb"] as const) {
+      if (!c[field].trim()) problems.push(`${field} is empty`);
+    }
+    if (c.cardBlurb.length > L.cardBlurbMax) problems.push(`cardBlurb is ${c.cardBlurb.length} characters; the limit is ${L.cardBlurbMax}`);
+    if (!c.targetQueries.length) problems.push("targetQueries is empty");
+    add("fields", "Required fields", problems.length ? `${problems.length} problem(s)` : "all present", `all filled; card blurb at most ${L.cardBlurbMax} characters`, problems);
+  }
+
+  // Links
+  {
+    const links = [...new Set(text.flatMap(linksIn))];
+    const problems: string[] = [];
+    for (const link of links) {
+      if (link === path) problems.push(`the page links to itself (${link})`);
+      else if (!ctx.isLinkablePath(link)) problems.push(`link target ${link} is not a page on this site`);
+    }
+    if (links.length < L.internalLinksMin) problems.push(`${links.length} internal links in the text; at least ${L.internalLinksMin} are needed`);
+    add("internal-links", "Internal links", `${links.length}`, `at least ${L.internalLinksMin}, all to real pages`, problems);
+  }
+  {
+    const problems: string[] = [];
+    if (c.related.length < L.relatedMin || c.related.length > L.relatedMax) problems.push(`related has ${c.related.length} paths; it needs ${range(L.relatedMin, L.relatedMax)}`);
+    for (const r of c.related) {
+      if (r === path || !ctx.isLinkablePath(r)) problems.push(`related path ${r} is not another page on this site`);
+    }
+    add("related", "Related pages", `${c.related.length}`, `${range(L.relatedMin, L.relatedMax)}, all real pages`, problems);
+  }
+  {
+    const problems: string[] = [];
+    if (inbound.length > L.inboundLinksMax) problems.push(`${inbound.length} inbound links; the limit is ${L.inboundLinksMax}`);
+    if (new Set(inbound.map((l) => l.from)).size < inbound.length) problems.push("two inbound links are on the same existing page; use each page once");
+    for (const l of inbound) {
+      const source = ctx.linkSources.find((s) => s.path === l.from);
+      if (!source || l.from === path) {
+        problems.push(`inbound link: ${l.from} is not an existing guide page`);
+        continue;
+      }
+      if (!source.headings.some((h) => same(h, l.afterHeading))) {
+        problems.push(`inbound link: ${l.from} has no section headed "${l.afterHeading}"; its sections are: ${source.headings.join(" / ")}`);
+      }
+      if (source.inboundCount >= L.inboundPerPageMax) problems.push(`inbound link: ${l.from} already carries ${source.inboundCount} added links; choose another page or none`);
+      const targets = linksIn(l.sentence);
+      if (targets.length !== 1 || targets[0] !== path) problems.push(`inbound link on ${l.from}: the sentence must contain exactly one link, to ${path}`);
+      if (l.sentence.length < L.inboundSentenceMin || l.sentence.length > L.inboundSentenceMax) {
+        problems.push(`inbound link on ${l.from}: the sentence is ${l.sentence.length} characters; it must be ${range(L.inboundSentenceMin, L.inboundSentenceMax)}`);
+      }
+    }
+    add("inbound-links", "Links from older pages", `${inbound.length}`, `0 to ${L.inboundLinksMax}, one per page, each in a real section`, problems);
+  }
+
+  // Topic overlap (cheap word test; the intent comparison is a separate stage)
+  {
+    let closest = { path: "", score: 0 };
+    for (const p of ctx.existing) {
+      const score = Math.max(overlap(c.title.split("|")[0], p.title.split("|")[0]), p.path.startsWith("/") ? overlap(c.slug, p.path) : 0);
+      if (score > closest.score) closest = { path: p.path, score };
+    }
+    add(
+      "topic-overlap",
+      "Topic overlap (shared words)",
+      closest.path ? `${pct(closest.score)} with ${closest.path}` : "0%",
+      `under ${pct(L.topicWordOverlapMax)}`,
+      closest.score >= L.topicWordOverlapMax ? [`topic is too close to the existing page ${closest.path}; pick a different topic`] : []
+    );
+  }
+
+  // Facts
+  const units = [...text, ...inbound.map((l) => l.sentence)];
+  {
+    const problems = priceProblems(units, ctx.products);
+    const amounts = units.join("\n").match(/\$\s?\d[\d,]*(?:\.\d+)?/g) ?? [];
+    add("price", "Prices", amounts.length ? `${amounts.length} amount(s): ${[...new Set(amounts)].join(", ")}` : "no dollar amounts", "each matches the product named in the same paragraph", problems);
+  }
+  {
+    const hits = bannedClaimHits(units, ctx.catalogueText);
+    add(
+      "banned-claims",
+      "Banned claims",
+      hits.length ? hits.map((h) => `"${h.phrase}" (${h.category})`).join(", ") : "none found",
+      "none, unless the catalogue states it",
+      hits.map((h) => `"${h.phrase}" is a ${h.category} claim that our catalogue does not make; remove it`)
+    );
+  }
+
+  // Sameness
+  {
+    const headings = c.sections.map((s) => s.heading);
+    let worst = { path: "", share: 0 };
+    for (const p of ctx.recentPages.slice(0, L.sameness.lastPages)) {
+      const share = sharedHeadings(headings, p.headings);
+      if (share > worst.share) worst = { path: p.path, share };
+    }
+    add(
+      "sameness",
+      "Sameness of headings",
+      worst.path ? `${pct(worst.share)} of headings match ${worst.path}` : "no matching headings",
+      `under ${pct(L.sameness.sharedHeadingsMax)} against the last ${L.sameness.lastPages} generated pages`,
+      worst.share >= L.sameness.sharedHeadingsMax
+        ? [`${pct(worst.share)} of the section headings nearly repeat those of ${worst.path}; structure this page around its own question`]
+        : []
+    );
+  }
+
+  return results;
+}
+
+/** Problems from every failed check, as sentences for the writer. */
+export const problemsOf = (results: CheckResult[]) => [...new Set(results.flatMap((r) => r.problems))];

@@ -1,0 +1,72 @@
+{
+  "reviews and ratings": [
+    "\\breviews?\\b",
+    "\\b(top|highly|best)[- ]rated\\b",
+    "\\bratings?\\b",
+    "\\b\\d(\\.\\d)? ?(out of 5|stars?)\\b",
+    "\\bfive[- ]star\\b",
+    "\\btestimonials?\\b",
+    "\\b(our )?customers (say|love|tell us|report|rave)\\b",
+    "\\bbest[- ]sell(er|ers|ing)\\b",
+    "\\baward[- ]winning\\b"
+  ],
+  "certifications": [
+    "\\bcertif(ied|ication|ications|icate|icates)\\b",
+    "\\boeko[- ]?tex\\b",
+    "\\bISO ?\\d+\\b",
+    "\\bGOTS\\b",
+    "\\b(approved|endorsed|accredited|recommended) by\\b",
+    "\\blab[- ]tested\\b"
+  ],
+  "discounts": [
+    "\\bdiscount(s|ed)?\\b",
+    "\\b\\d+ ?% off\\b",
+    "\\bcoupons?\\b",
+    "\\bpromo(tion|tional)? codes?\\b",
+    "\\bon sale\\b",
+    "\\bsale price\\b",
+    "\\bspecial offer\\b",
+    "\\blimited[- ]time\\b",
+    "\\bsave \\$?\\d+"
+  ],
+  "delivery and shipping": [
+    "\\bfree (shipping|delivery|returns?)\\b",
+    "\\bships? (free|in|within|the same|next|worldwide|from)\\b",
+    "\\b(next|same)[- ]day\\b",
+    "\\bdeliver(y|ed|s) (in|within|by|takes)\\b",
+    "\\barrives? (in|within|by)\\b",
+    "\\bexpress (shipping|delivery)\\b",
+    "\\bmoney[- ]back\\b",
+    "\\b\\d+[- ]day (returns?|trial|guarantee)\\b",
+    "\\bguarantee[ds]?\\b",
+    "\\bwarrant(y|ies)\\b"
+  ],
+  "medical claims": [
+    "\\bcures?\\b",
+    "\\bheals?\\b",
+    "\\b(treats?|treatment for) (knee|joint|back|ankle|hip|arthritis|pain|injur)",
+    "\\btherap(y|ies|eutic)\\b",
+    "\\bclinical(ly)?\\b",
+    "\\bmedical[- ]grade\\b",
+    "\\b(doctor|physio|physiotherapist|orthopaedist|orthopedist|chiropractor)[- ]?(recommended|approved)\\b",
+    "\\b(relieves?|eliminates?|prevents?|stops?|ends?) (your |the )?(knee |joint |back |ankle |hip )?(pain|arthritis|injury|injuries|inflammation)\\b",
+    "\\bpain[- ]free\\b",
+    "\\bjoint relief\\b"
+  ],
+  "religious rulings": [
+    "\\bharam\\b",
+    "\\bhalal\\b",
+    "\\b(im)?permissible\\b",
+    "\\bmakruh\\b",
+    "\\bfard\\b",
+    "\\bwajib\\b",
+    "\\bobligatory\\b",
+    "\\bfatwa\\b",
+    "\\bsinful\\b",
+    "\\binvalid(ate|ates|ated)?\\b",
+    "\\b(prayer|salah|salat|namaz|wudu) (is|are|will be|would be|remains?) (still )?(not )?(valid|accepted)\\b",
+    "\\bbreaks? (your |the )?(wudu|prayer|salah)\\b",
+    "\\b(is|are) (forbidden|prohibited|not allowed)\\b",
+    "\\b(you|one|muslims) must (not )?(pray|use|perform)\\b"
+  ]
+}

@@ -1,0 +1,23 @@
+name: Checks
+
+# Typecheck, re-check every generated page against the current catalogue, and run the
+# tests. Runs on every pull request, so a change to prices or products is caught on the
+# pages that depend on it before it is merged.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
