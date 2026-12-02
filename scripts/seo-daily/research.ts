@@ -108,6 +108,8 @@ async function searchConsole(keyFile: string): Promise<Evidence["searchConsole"]
   const byQuery = new Map<string, { impressions: number; clicks: number; weighted: number; page: string; top: number }>();
   for (const r of rows) {
     const [query, page] = r.keys;
+    // Automated lookups that use search operators are not real demand.
+    if (query.length > 80 || /site:|inurl:|intitle:/.test(query)) continue;
     const q = byQuery.get(query) ?? { impressions: 0, clicks: 0, weighted: 0, page, top: 0 };
     q.impressions += r.impressions;
     q.clicks += r.clicks;
