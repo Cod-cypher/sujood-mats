@@ -26,7 +26,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "seo:check": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/check.ts",
-    "seo:calibrate": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/calibrate.ts"
+    "seo:calibrate": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/calibrate.ts",
+    "seo:score": "node scripts/build-seo-index.mjs && tsx scripts/seo-daily/score.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
