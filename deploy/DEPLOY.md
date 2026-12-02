@@ -243,6 +243,66 @@ pm2 restart sujood
 
 ---
 
+## Daily SEO page (optional)
+
+Once a day the server asks Claude to write one new guide page and opens a pull request
+for it on GitHub. You read it and merge it; within 15 minutes the server deploys it. The
+sitemap, `/llms.txt` and the `/guides/` page pick the new page up by themselves.
+
+Two scripts do this:
+
+- `scripts/seo-daily/run.sh` writes the page and opens the pull request. It works in its
+  own clone of the repo, `/opt/sujood-seo-bot`, so it never touches the live checkout.
+- `deploy/auto-deploy.sh` deploys the live checkout whenever `main` on GitHub has moved.
+  **This applies to every push to `main`, not only merged pages.**
+
+### One-time setup
+
+```bash
+# 1. GitHub CLI, logged in with a fine-grained token for this repo only
+#    (Contents: read and write, Pull requests: read and write).
+sudo apt install -y gh
+gh auth login            # paste the token when asked
+gh auth setup-git        # lets git push with the same token
+
+# 2. A second clone, used only by the generator.
+git clone https://github.com/Cod-cypher/sujood-mats.git /opt/sujood-seo-bot
+cd /opt/sujood-seo-bot && npm ci
+
+# 3. The Claude API key. Only the generator reads it.
+echo 'ANTHROPIC_API_KEY="sk-ant-..."' > /opt/sujood-seo-bot/.env
+chmod 600 /opt/sujood-seo-bot/.env
+
+# 4. Try it once by hand. It should print the URL of a new pull request.
+bash /opt/sujood-seo-bot/scripts/seo-daily/run.sh
+```
+
+Then add both jobs with `crontab -e`. Cron has a minimal `PATH`, so set it to wherever
+`node`, `npm`, `pm2` and `gh` live (`dirname $(which node)` shows the folder):
+
+```cron
+PATH=/usr/local/bin:/usr/bin:/bin
+# A new page every day at 06:00 UTC.
+0 6 * * *    bash /opt/sujood-seo-bot/scripts/seo-daily/run.sh >> /var/log/sujood-seo-daily.log 2>&1
+# Deploy when main has changed.
+*/15 * * * * bash /opt/sujood-mats/deploy/auto-deploy.sh >> /var/log/sujood-auto-deploy.log 2>&1
+```
+
+### Day to day
+
+- **Review:** open the pull request, read the page, merge or close it. Closing rejects
+  the page; its topic may be chosen again another day.
+- **Pile-up guard:** when 7 pages are waiting for review, the job stops writing until
+  you merge or close some (`SEO_MAX_OPEN_PRS`).
+- **Edit or remove a page:** each page is one file, `src/seo/generated/<slug>.json`.
+- **Write one about a topic you choose:** `npm run seo:generate -- --topic "..."`, or
+  add `--dry-run` to only print it.
+- **Model:** set `SEO_MODEL` in `.env` (default `claude-opus-5-5`).
+- **Something went wrong:** read the two log files above. A failed deploy leaves the
+  site on its previous build and is not retried until a newer commit arrives.
+
+---
+
 ## Troubleshooting
 
 - **Certificate not issued / site not HTTPS:** DNS for `sujoodmats.com` must resolve to

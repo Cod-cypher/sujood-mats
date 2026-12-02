@@ -7,6 +7,8 @@
 // is routed by server.ts, listed on /guides/ and included in /sitemap.xml.
 
 import { esc } from "./escape";
+import { GENERATED_CONTENT } from "./generated/index";
+import { generatedPath, toSeoPage } from "./generatedPage";
 import { renderPage } from "./layout";
 import { PRODUCT_PAGES } from "./products";
 import { absoluteUrl } from "./site";
@@ -31,7 +33,11 @@ import { velvetPrayerMats } from "./pages/velvet-prayer-mats";
 
 export const HOME_UPDATED = "2026-09-20";
 
-const GUIDES: SeoPage[] = [
+// Commercial pages. Kept out of GUIDES so /guides/ and its ItemList stay as they are,
+// and listed after the product pages so existing sitemap entries keep their order.
+const SHOP_PAGES: SeoPage[] = [luxuryPrayerMats, velvetPrayerMats];
+
+const WRITTEN_GUIDES: SeoPage[] = [
   prayerMatGuide,
   orthopedicPrayerMats,
   travelPrayerMats,
@@ -47,6 +53,19 @@ const GUIDES: SeoPage[] = [
   islamicGeometricPatternsPrayerMats,
   prayerRugs,
 ];
+
+// Pages from the daily generator (src/seo/generated/*.json). A link in one of them is
+// rendered only if it points at a page that exists.
+const linkable = new Set([
+  "/",
+  "/guides/",
+  ...[...WRITTEN_GUIDES, ...PRODUCT_PAGES, ...SHOP_PAGES].map((p) => p.path),
+  ...GENERATED_CONTENT.map((c) => generatedPath(c.slug)),
+]);
+export const isLinkablePath = (path: string) => linkable.has(path);
+const GENERATED_PAGES: SeoPage[] = GENERATED_CONTENT.map((c) => toSeoPage(c, isLinkablePath));
+
+const GUIDES: SeoPage[] = [...WRITTEN_GUIDES, ...GENERATED_PAGES];
 
 const cardList = (pages: SeoPage[]) =>
   `      <div class="related">
@@ -83,7 +102,7 @@ ${cardList([howToCleanAPrayerMat, prayerMatsForElderly, prayerMatGifts, islamicG
 
       <h2>Our prayer mats</h2>
 ${cardList(PRODUCT_PAGES)}
-`,
+${GENERATED_PAGES.length ? `\n      <h2>More guides</h2>\n${cardList([...GENERATED_PAGES].reverse())}\n` : ""}`,
   jsonLd: [
     {
       "@type": "CollectionPage",
@@ -103,11 +122,14 @@ ${cardList(PRODUCT_PAGES)}
   ],
 };
 
-// Commercial pages. Kept out of GUIDES so /guides/ and its ItemList stay as they are,
-// and appended last so existing sitemap entries keep their order.
-const SHOP_PAGES: SeoPage[] = [luxuryPrayerMats, velvetPrayerMats];
-
-export const SEO_PAGES: SeoPage[] = [guidesHub, ...GUIDES, ...PRODUCT_PAGES, ...SHOP_PAGES];
+// Generated pages go last so existing sitemap entries keep their order.
+export const SEO_PAGES: SeoPage[] = [
+  guidesHub,
+  ...WRITTEN_GUIDES,
+  ...PRODUCT_PAGES,
+  ...SHOP_PAGES,
+  ...GENERATED_PAGES,
+];
 
 const byPath = new Map(SEO_PAGES.map((p) => [p.path, p]));
 
