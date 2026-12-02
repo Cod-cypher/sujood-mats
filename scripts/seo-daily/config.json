@@ -1,4 +1,16 @@
 {
+  "quality": {
+    "enforce": false,
+    "passMark": 80,
+    "floors": {
+      "accuracy": 16,
+      "productAccuracy": 12,
+      "originality": 8,
+      "relevance": 6
+    },
+    "closestPages": 3,
+    "calibrationRuns": 3
+  },
   "checks": {
     "slugMaxLength": 60,
     "titleMin": 30,

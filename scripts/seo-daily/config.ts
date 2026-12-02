@@ -9,6 +9,18 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const load = (file: string) => JSON.parse(readFileSync(path.join(HERE, file), "utf8"));
 
 export interface Config {
+  quality: {
+    /** While false, the evaluator scores every page and reports the result, but a fail does not block. */
+    enforce: boolean;
+    /** Minimum total out of 100. */
+    passMark: number;
+    /** Minimum score per criterion, by criterion key. A criterion without an entry has no floor. */
+    floors: Partial<Record<"searchIntent" | "accuracy" | "productAccuracy" | "originality" | "relevance" | "readability" | "repetition", number>>;
+    /** How many of the closest existing pages the evaluator reads in full. */
+    closestPages: number;
+    /** How many times seo:calibrate scores each page. */
+    calibrationRuns: number;
+  };
   checks: {
     slugMaxLength: number;
     titleMin: number;

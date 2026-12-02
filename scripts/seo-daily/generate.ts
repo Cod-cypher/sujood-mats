@@ -28,8 +28,9 @@ import { LINK_SOURCE_PAGES, SEO_PAGES, findSeoPage, inboundLinkCount, isLinkable
 import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import { CONFIG } from "./config";
 import { buildContext } from "./context";
+import { evaluate, feedbackFor, gate, qualityReport } from "./evaluate";
 import { buildReport } from "./report";
-import { loadEvidence } from "./research";
+import { REJECTED_FILE, loadEvidence, logRejected, rejectedTitles, searchConsoleEvidence } from "./research";
 import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
 
 const MODEL = process.env.SEO_MODEL || "claude-opus-5-5";
@@ -87,6 +88,10 @@ const avoid = (process.env.SEO_AVOID || "")
   .split("\n")
   .map((t) => t.trim())
   .filter(Boolean);
+
+// Topics that failed the quality gate twice are treated like pages waiting for review:
+// the writer is told not to repeat them and the overlap test rejects a near-copy.
+avoid.push(...rejectedTitles());
 
 const context = buildContext(undefined, avoid);
 
@@ -181,9 +186,27 @@ ${JSON.stringify(catalogue, null, 2)}
     ? `\nWrite a new guide page about: ${topic}\n`
     : `\nChoose a topic for one new guide page and write it. Pick something people really search for about prayer mats that none of the existing or waiting pages already answers: a specific question, situation, comparison or audience. Where search data is given above, prefer a topic it supports. A narrow topic answered well is better than a broad one that overlaps an existing page.\n`;
   if (previous) {
-    prompt += `\nYour previous attempt is below, with the problems our checks found. Return a corrected page that fixes every one of them.\n\nProblems:\n${previous.errors.map((e) => `- ${e}`).join("\n")}\n\nPrevious attempt:\n${JSON.stringify(previous.page, null, 2)}\n`;
+    prompt += `\nYour previous attempt is below, with the problems found in it. Return a corrected page on the same topic that fixes every one of them.\n\nProblems:\n${previous.errors.map((e) => `- ${e}`).join("\n")}\n\nPrevious attempt:\n${JSON.stringify(previous.page, null, 2)}\n`;
   }
   return prompt;
+}
+
+/** What differs between two attempts, measured from the pages themselves. */
+function describeChange(before: GeneratedPageContent, after: GeneratedPageContent, flagged: string[]): string {
+  const headings = (p: GeneratedPageContent) => p.sections.map((s) => s.heading);
+  const removed = headings(before).filter((h) => !headings(after).includes(h));
+  const added = headings(after).filter((h) => !headings(before).includes(h));
+  const text = allText(after).join("\n");
+  // The reviewer quotes passages; count how many of those quotes are gone from the new text.
+  const quotes = flagged.flatMap((f) => [...f.matchAll(/"([^"]{20,})"/g)].map((m) => m[1]));
+  const gone = quotes.filter((q) => !text.includes(q)).length;
+  return [
+    `${wordCount(before)} words before, ${wordCount(after)} after`,
+    before.title === after.title ? "title unchanged" : `title changed from "${before.title}" to "${after.title}"`,
+    removed.length ? `sections removed: ${removed.join("; ")}` : "no sections removed",
+    added.length ? `sections added: ${added.join("; ")}` : "no sections added",
+    quotes.length ? `${gone} of the ${quotes.length} passages the reviewer quoted as invented or unsupported no longer appear` : "the reviewer quoted no invented or unsupported passages",
+  ].join(". ") + ".";
 }
 
 async function ask(client: Anthropic, prompt: string) {
@@ -213,27 +236,52 @@ async function main() {
   const updated = new Date().toISOString().slice(0, 10);
   const topic = option("--topic");
 
-  let page: GeneratedPageContent | undefined;
-  let checks: CheckResult[] = [];
-  let why = "None";
-  let previous: { page: unknown; errors: string[] } | undefined;
-  for (let attempt = 1; attempt <= 2 && !page; attempt++) {
-    const answer = await ask(client, userPrompt(topic, previous));
-    // `evidence` is for the reviewer only; it is not part of the page.
-    const { evidence: reason, ...content } = answer;
-    const draft = { ...content, updated };
-    checks = runChecks(draft, context);
-    const errors = problemsOf(checks);
-    if (!errors.length) {
-      page = draft;
-      why = reason;
-    } else {
-      console.error(`Attempt ${attempt} failed ${checks.filter((c) => !c.pass).length} check(s):
-${errors.map((e) => `  - ${e}`).join("\n")}`);
+  // Writer stage: one attempt, plus one retry if the structural checks fail.
+  async function write(feedback?: { page: unknown; errors: string[] }) {
+    let previous = feedback;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const answer = await ask(client, userPrompt(topic, previous));
+      // `evidence` is for the reviewer only; it is not part of the page.
+      const { evidence: reason, ...content } = answer;
+      const draft: GeneratedPageContent = { ...content, updated };
+      const results = runChecks(draft, context);
+      const errors = problemsOf(results);
+      if (!errors.length) return { page: draft, checks: results, why: reason, answer };
+      console.error(`Structural checks: ${results.filter((c) => !c.pass).length} failed.\n${errors.map((e) => `  - ${e}`).join("\n")}`);
       previous = { page: answer, errors };
     }
+    throw new Error("the page still failed the structural checks after one retry; nothing was written");
   }
-  if (!page) throw new Error("the page still failed the checks after one retry; nothing was written");
+
+  // Evaluator stage: a separate call that sees the article, not how it was written.
+  const judge = (p: GeneratedPageContent) =>
+    evaluate(client, {
+      page: toSeoPage(p, isLinkablePath),
+      targetQuery: p.targetQueries[0],
+      evidence: searchConsoleEvidence(p.targetQueries[0]),
+      otherPages: SEO_PAGES,
+    });
+
+  let { page, checks, why, answer } = await write();
+  let evaluation = await judge(page);
+  let scorecard = qualityReport(evaluation, 1);
+  let rejected = false;
+  const first = gate(evaluation);
+  if (first.pass) {
+    console.error(`Quality: ${first.total} of 100, pass.`);
+  } else if (!CONFIG.quality.enforce) {
+    console.error(`Quality: ${first.total} of 100, FAIL (${first.failedOn.join("; ")}). The gate is not enforced, so the page continues.`);
+  } else {
+    console.error(`Quality: ${first.total} of 100, FAIL (${first.failedOn.join("; ")}). Sending the feedback to the writer once.`);
+    const before = page;
+    ({ page, checks, why, answer } = await write({ page: answer, errors: feedbackFor(evaluation) }));
+    const flagged = [...evaluation.inventedFacts, ...evaluation.unsupportedClaims];
+    evaluation = await judge(page);
+    scorecard = qualityReport(evaluation, 2, { failedOn: first.failedOn.join("; "), changed: describeChange(before, page, flagged) });
+    const second = gate(evaluation);
+    rejected = !second.pass;
+    console.error(`Quality, second attempt: ${second.total} of 100, ${second.pass ? "pass" : `FAIL (${second.failedOn.join("; ")})`}.`);
+  }
 
   // Render it once, so a page that cannot be rendered never reaches a pull request.
   const seoPage = toSeoPage(page, isLinkablePath);
@@ -263,8 +311,8 @@ ${errors.map((e) => `  - ${e}`).join("\n")}`);
     },
     overlap: { notRun: "The comparison by intent and the Search Console check are not built yet (planned as PR C). Only the shared-words test in the table below ran." },
     checks,
-    quality: { notRun: "The quality evaluator is not built yet (planned as PR B)." },
-    claims: { notRun: "Listing claims is part of the quality evaluator, which is not built yet (planned as PR B). Read the page for unsupported, religious and health statements yourself." },
+    quality: scorecard.quality,
+    claims: scorecard.claims,
     products: {
       ids: mentioned.map((p) => p.id),
       priceRendering: `${priceCheck.measured}. Prices are written in the text and checked against the catalogue; rendering them from the catalogue at build time is planned as PR D.`,
@@ -279,8 +327,16 @@ ${errors.map((e) => `  - ${e}`).join("\n")}`);
 --- Pull request description ---
 
 ${report}`);
-    console.log(`Dry run: ${generatedPath(page.slug)}, ${words} words. Nothing was written.`);
+    console.log(`Dry run: ${generatedPath(page.slug)}, ${words} words. Nothing was written.${rejected ? " This page failed the quality gate twice and would be rejected." : ""}`);
     return;
+  }
+
+  // Two failed attempts: no page, no pull request. The topic is logged with the same
+  // report a pull request would have carried, and is not tried again.
+  if (rejected) {
+    logRejected({ date: updated, targetQuery: page.targetQueries[0], title: page.title, slug: page.slug, failedOn: gate(evaluation).failedOn, report });
+    console.error(`Rejected: "${page.title}" failed the quality gate twice. Logged in ${path.relative(ROOT, REJECTED_FILE)}; nothing was written.`);
+    process.exit(3);
   }
 
   const file = path.join(ROOT, "src", "seo", "generated", `${page.slug}.json`);

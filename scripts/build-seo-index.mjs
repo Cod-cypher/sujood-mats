@@ -13,6 +13,11 @@ const pages = readdirSync(dir)
   .filter((f) => f.endsWith(".json"))
   .map((f) => {
     const page = JSON.parse(readFileSync(path.join(dir, f), "utf8"));
+    // Deliberately bad pages used to calibrate the quality gate live in
+    // scripts/seo-daily/tests/fixtures/. If one ever lands here, stop the build.
+    if (String(page.slug).startsWith("fixture-") || "fixtureNote" in page) {
+      throw new Error(`${f} is a test fixture and must never be built or published; remove it from src/seo/generated`);
+    }
     if (`${page.slug}.json` !== f) {
       throw new Error(`${f}: file name must match its slug "${page.slug}"`);
     }

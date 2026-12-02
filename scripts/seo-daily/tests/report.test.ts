@@ -56,8 +56,9 @@ test("report: a second quality attempt must say what the first failed on", () =>
     criteria: [{ name: "Search intent", score: 18, max: 20, justification: "Answers early." }],
     total: 84,
     passMark: 80,
-    floors: [{ name: "Accuracy", score: 17, min: 16, pass: true }],
+    floors: [{ name: "Accuracy", score: "17", min: "16", pass: true }],
     pass: true,
+    enforced: true,
   };
   assert.throws(() => buildReport(run({ quality })), /firstAttempt/);
   const md = buildReport(run({ quality: { ...quality, firstAttempt: { failedOn: "Accuracy 14 of 20", changed: "Removed an unsupported claim." } } }));
