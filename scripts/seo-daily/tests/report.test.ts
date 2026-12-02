@@ -53,7 +53,8 @@ test("report: no checks refuses to build", () => {
 test("report: a second quality attempt must say what the first failed on", () => {
   const quality = {
     attempt: 2 as const,
-    criteria: [{ name: "Search intent", score: 18, max: 20, justification: "Answers early." }],
+    runTotals: [83, 84, 86],
+    criteria: [{ name: "Search intent", runs: [18, 18, 19], score: 18, max: 20, justification: "Answers early." }],
     total: 84,
     passMark: 80,
     floors: [{ name: "Accuracy", score: "17", min: "16", pass: true }],

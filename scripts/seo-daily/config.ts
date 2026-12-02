@@ -18,8 +18,8 @@ export interface Config {
     floors: Partial<Record<"searchIntent" | "accuracy" | "productAccuracy" | "originality" | "relevance" | "readability" | "repetition", number>>;
     /** How many of the closest existing pages the evaluator reads in full. */
     closestPages: number;
-    /** How many times seo:calibrate scores each page. */
-    calibrationRuns: number;
+    /** How many times each page is scored. The gate decides on the median of each criterion and of the total. */
+    runs: number;
   };
   checks: {
     slugMaxLength: number;

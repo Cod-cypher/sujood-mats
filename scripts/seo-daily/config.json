@@ -9,7 +9,7 @@
       "relevance": 6
     },
     "closestPages": 3,
-    "calibrationRuns": 3
+    "runs": 3
   },
   "checks": {
     "slugMaxLength": 60,

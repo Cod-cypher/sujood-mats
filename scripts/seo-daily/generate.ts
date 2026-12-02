@@ -28,7 +28,7 @@ import { LINK_SOURCE_PAGES, SEO_PAGES, findSeoPage, inboundLinkCount, isLinkable
 import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import { CONFIG } from "./config";
 import { buildContext } from "./context";
-import { evaluate, feedbackFor, gate, qualityReport } from "./evaluate";
+import { evaluateRuns, feedbackFor, gate, qualityReport } from "./evaluate";
 import { buildReport } from "./report";
 import { REJECTED_FILE, loadEvidence, logRejected, rejectedTitles, searchConsoleEvidence } from "./research";
 import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
@@ -253,9 +253,10 @@ async function main() {
     throw new Error("the page still failed the structural checks after one retry; nothing was written");
   }
 
-  // Evaluator stage: a separate call that sees the article, not how it was written.
+  // Evaluator stage: separate calls that see the article, not how it was written. The
+  // article is scored several times and the gate decides on the medians.
   const judge = (p: GeneratedPageContent) =>
-    evaluate(client, {
+    evaluateRuns(client, {
       page: toSeoPage(p, isLinkablePath),
       targetQuery: p.targetQueries[0],
       evidence: searchConsoleEvidence(p.targetQueries[0]),
@@ -275,7 +276,7 @@ async function main() {
     console.error(`Quality: ${first.total} of 100, FAIL (${first.failedOn.join("; ")}). Sending the feedback to the writer once.`);
     const before = page;
     ({ page, checks, why, answer } = await write({ page: answer, errors: feedbackFor(evaluation) }));
-    const flagged = [...evaluation.inventedFacts, ...evaluation.unsupportedClaims];
+    const flagged = evaluation.flatMap((e) => [...e.inventedFacts, ...e.unsupportedClaims]);
     evaluation = await judge(page);
     scorecard = qualityReport(evaluation, 2, { failedOn: first.failedOn.join("; "), changed: describeChange(before, page, flagged) });
     const second = gate(evaluation);

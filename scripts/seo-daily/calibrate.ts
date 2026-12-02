@@ -4,7 +4,7 @@
 // judge whether the pass mark and floors in config.json separate good pages from bad.
 // It changes nothing: no threshold, no page, no setting.
 //
-// The set: every published generated page, three hand-written pages, and three
+// The set: every published generated page, three hand-written pages, and four
 // deliberately bad fixtures (tests/fixtures/fixture-*.json) that each should fail one
 // particular floor.
 //
@@ -29,7 +29,7 @@ import { searchConsoleEvidence } from "./research";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..", "..");
-const RUNS = CONFIG.quality.calibrationRuns;
+const RUNS = CONFIG.quality.runs;
 
 interface Subject {
   label: string;
@@ -38,26 +38,33 @@ interface Subject {
   targetQuery: string;
   /** For a bad page: the floor it is meant to fail. */
   expectFloor?: CriterionKey;
+  /** Path of a published page this one is a copy of; left out of the pages it is compared with. */
+  replaces?: string;
 }
 
 const HAND_WRITTEN: [path: string, targetQuery: string][] = [
-  ["/orthopedic-prayer-mats/", "orthopedic prayer mat"],
+  // /orthopedic-prayer-mats/ was here; it scored 65 to 67 and is now a refresh candidate
+  // (refresh-candidates.json), so it no longer stands in as a known-good page.
+  ["/prayer-mat-materials-compared/", "prayer mat materials"],
   ["/how-to-clean-a-prayer-mat/", "how to clean a prayer mat"],
   ["/prayer-mat-size-guide/", "prayer mat size"],
 ];
 
-const BAD_FIXTURES: [file: string, expectFloor: CriterionKey][] = [
+const BAD_FIXTURES: [file: string, expectFloor: CriterionKey, replaces?: string][] = [
   ["fixture-wrong-product-claim.json", "productAccuracy"],
   ["fixture-padded-generic.json", "originality"],
   ["fixture-off-topic.json", "relevance"],
+  // A copy of a published page with one spec changed. It is scored as if it replaced that
+  // page, so it is not marked down for repeating its own original.
+  ["fixture-one-wrong-spec.json", "productAccuracy", "/prayer-mats-for-kids/"],
 ];
 
 function subjects(): Subject[] {
   const generated = GENERATED_CONTENT.map((c): Subject => ({ label: `${generatedPath(c.slug)} (generated)`, kind: "good", page: findSeoPage(generatedPath(c.slug))!, targetQuery: c.targetQueries[0] }));
   const written = HAND_WRITTEN.map(([p, targetQuery]): Subject => ({ label: `${p} (hand-written)`, kind: "good", page: findSeoPage(p)!, targetQuery }));
-  const bad = BAD_FIXTURES.map(([file, expectFloor]): Subject => {
+  const bad = BAD_FIXTURES.map(([file, expectFloor, replaces]): Subject => {
     const content: GeneratedPageContent = JSON.parse(readFileSync(path.join(HERE, "tests", "fixtures", file), "utf8"));
-    return { label: `${file.replace(/\.json$/, "")} (bad fixture)`, kind: "bad", page: toSeoPage(content, isLinkablePath), targetQuery: content.targetQueries[0], expectFloor };
+    return { label: `${file.replace(/\.json$/, "")} (bad fixture)`, kind: "bad", page: toSeoPage(content, isLinkablePath), targetQuery: content.targetQueries[0], expectFloor, replaces };
   });
   return [...generated, ...written, ...bad];
 }
@@ -87,13 +94,14 @@ async function main() {
 
   const tasks = set.flatMap((s) =>
     Array.from({ length: RUNS }, () => () =>
-      evaluate(client, { page: s.page, targetQuery: s.targetQuery, evidence: searchConsoleEvidence(s.targetQuery), otherPages: SEO_PAGES.filter((p) => p.path !== s.page.path) })
+      evaluate(client, { page: s.page, targetQuery: s.targetQuery, evidence: searchConsoleEvidence(s.targetQuery), otherPages: SEO_PAGES.filter((p) => p.path !== s.page.path && p.path !== s.replaces) })
     )
   );
   const flat = await pool(tasks, 4);
   const runs = set.map((s, i) => {
     const evaluations: Evaluation[] = flat.slice(i * RUNS, (i + 1) * RUNS);
-    return { subject: s, evaluations, verdicts: evaluations.map(gate) as Verdict[] };
+    // `verdicts` judges each run on its own; `decision` is the real gate, on the medians.
+    return { subject: s, evaluations, verdicts: evaluations.map((e): Verdict => gate([e])), decision: gate(evaluations) };
   });
 
   const q = CONFIG.quality;
@@ -106,16 +114,16 @@ Gate under test: total ≥ ${q.passMark}; ${floorText}; no invented facts. Gate 
 
 ## Summary: one row per page
 
-Scores are shown as run 1 / run 2 / run 3.
+Scores are shown as run 1 / run 2 / run 3. "Each run alone" judges every run by itself. "Gate (medians)" is the real decision: the median of each criterion and of the total.
 
-| Page | Total | Low | High | ${CRITERIA.map((c) => `${c.name} (${c.max})`).join(" | ")} | Invented facts | Result |
-|---|---|---|---|${CRITERIA.map(() => "---").join("|")}|---|---|
+| Page | Total | Low | High | ${CRITERIA.map((c) => `${c.name} (${c.max})`).join(" | ")} | Invented facts | Each run alone | Gate (medians) |
+|---|---|---|---|${CRITERIA.map(() => "---").join("|")}|---|---|---|
 ${runs
   .map((r) => {
     const totals = r.verdicts.map((v) => v.total);
     return `| ${cell(r.subject.label)} | ${totals.join(" / ")} | ${Math.min(...totals)} | ${Math.max(...totals)} | ${CRITERIA.map((c) => r.evaluations.map((e) => e[c.key].score).join(" / ")).join(" | ")} | ${r.evaluations
       .map((e) => e.inventedFacts.length)
-      .join(" / ")} | ${r.verdicts.map((v) => (v.pass ? "pass" : "FAIL")).join(" / ")} |`;
+      .join(" / ")} | ${r.verdicts.map((v) => (v.pass ? "pass" : "FAIL")).join(" / ")} | ${r.decision.pass ? `pass (${r.decision.total})` : `FAIL (${r.decision.total}): ${cell(r.decision.failedOn.join("; "))}`} |`;
   })
   .join("\n")}`);
 
@@ -132,14 +140,19 @@ ${runs
       })
       .flat()
   );
+  const medianProblems = [
+    ...good.filter((r) => !r.decision.pass).map((r) => `${r.subject.label} fails: ${r.decision.failedOn.join("; ")}`),
+    ...bad.filter((r) => r.decision.pass).map((r) => `${r.subject.label} passes with ${r.decision.total}`),
+  ];
   const verdict = (holds: boolean, problems: string[]) => (holds ? "**HOLDS**" : `**DOES NOT HOLD**\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   out.push(`## Is the gate proven?
 
 1. Every good page passes on all ${RUNS} runs: ${verdict(goodFails.length === 0, goodFails)}
 2. Every bad page fails on all ${RUNS} runs: ${verdict(badPasses.length === 0, badPasses)}
-3. Each bad page fails the floor it was built to fail (wrong claim: Product accuracy; padded: Originality; off-topic: Relevance) on all ${RUNS} runs: ${verdict(wrongReason.length === 0, wrongReason)}
+3. Each bad page fails the floor it was built to fail (wrong claim and one wrong spec: Product accuracy; padded: Originality; off-topic: Relevance) on all ${RUNS} runs: ${verdict(wrongReason.length === 0, wrongReason)}
+4. Under the gate as it now works (medians of ${RUNS} runs), every good page passes and every bad page fails: ${verdict(medianProblems.length === 0, medianProblems)}
 
-${goodFails.length + badPasses.length + wrongReason.length === 0 ? "All three conditions hold." : "Not all conditions hold. No threshold, floor or rubric text has been changed."}`);
+${goodFails.length + badPasses.length + wrongReason.length + medianProblems.length === 0 ? "All four conditions hold." : "Not all conditions hold. No threshold, floor or rubric text has been changed."}`);
 
   out.push(`## Justifications, per page and run`);
   for (const r of runs) {

@@ -12,8 +12,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
-import { PRODUCTS } from "../../src/data";
-import { sectionsOf } from "../../src/seo/generatedPage";
+import { FAQS, PRODUCTS } from "../../src/data";
+import { plainText } from "../../src/seo/generatedPage";
+import { PRODUCT_SEO } from "../../src/seo/products";
 import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import type { SeoPage } from "../../src/seo/types";
 import { CONFIG } from "./config";
@@ -69,11 +70,35 @@ export interface EvaluationInput {
   otherPages: SeoPage[];
 }
 
-/** An article as plain text, the way a reader sees it. */
+/**
+ * A page body as text with its structure kept: headings, paragraphs, bullet lists and
+ * table rows each on their own lines, so a reader of the text sees what a reader of the
+ * page sees.
+ */
+export function structuredText(bodyHtml: string): string {
+  return bodyHtml
+    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/g, (_, t) => `\n\n## ${plainText(t)}\n\n`)
+    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/g, (_, t) => `\n\n### ${plainText(t)}\n\n`)
+    .replace(/<tr[^>]*>([\s\S]*?)<\/tr>/g, (_, row: string) => `\n| ${[...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => plainText(c[1])).join(" | ")} |`)
+    .replace(/<li[^>]*>([\s\S]*?)<\/li>/g, (_, t) => `\n- ${plainText(t)}`)
+    .replace(/<img[^>]*\balt="([^"]*)"[^>]*>/g, (_, alt) => ` [image: ${plainText(alt)}] `)
+    .replace(/<\/(p|ul|ol|table|div|figure|figcaption)>/g, "\n\n")
+    .split("\n")
+    .map((line) => (line.startsWith("|") || line.startsWith("- ") || line.startsWith("#") ? line.trim() : plainText(line)))
+    .join("\n")
+    // Removing a tag leaves a space where it was; close the gap before punctuation.
+    .replace(/ +([.,;:!?)])/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    // Keep the items of one list, and the rows of one table, on consecutive lines.
+    .replace(/^(- .*)\n\n(?=- )/gm, "$1\n")
+    .replace(/^(\|.*)\n\n(?=\|)/gm, "$1\n")
+    .trim();
+}
+
+/** An article as text, the way a reader sees it, with lists and tables intact. */
 export function articleText(page: SeoPage): string {
-  const sections = sectionsOf(page.bodyHtml).map((s) => `## ${s.heading}\n${s.text}`);
-  const faqs = page.faqs.length ? `## Frequently asked questions\n${page.faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n")}` : "";
-  return [`Title: ${page.title}`, `Meta description: ${page.description}`, `# ${page.h1}`, page.lede, ...sections, faqs].filter(Boolean).join("\n\n");
+  const faqs = page.faqs.length ? `## Frequently asked questions\n\n${page.faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n")}` : "";
+  return [`Title: ${page.title}`, `Meta description: ${page.description}`, `# ${page.h1}`, page.lede, structuredText(page.bodyHtml), faqs].filter(Boolean).join("\n\n");
 }
 
 /** The pages closest to `page` by shared topic words in title and heading, closest first. */
@@ -89,7 +114,11 @@ const SYSTEM = `You review articles for ${SITE_NAME} (${SITE_URL}), a small shop
 
 Score each criterion on its own scale. Be strict and literal. A typical competent article does not earn full marks; reserve the top of each scale for work that is clearly strong on that criterion, and use the bottom of the scale when the criterion is not met at all.
 
-Product accuracy: compare every statement about a product (name, price, material, thickness, dimensions, weight, colours, what it includes) with the catalogue you are given. A single statement that contradicts the catalogue is a serious failure of this criterion: score it 6 or lower however good the rest is. If the article says nothing about our products, score what it does say; saying nothing wrong earns full marks.
+Search intent: judge whether the article answers the question a person typing the target query has, and how early. The evidence line tells you how much search data exists for the query. Missing Search Console data says nothing about the article, so never deduct for it.
+
+Accuracy: deduct for statements that are wrong, doubtful, or more precise than anything could support. Widely accepted practical advice (how fabrics behave, how to clean or store things, what is comfortable to kneel on) needs no source and loses no points for lacking one. Two kinds of unsupported statement always lose points: claims about what customers, parents or other people say, think or usually do ("parents often say", "most people prefer"), and market facts or statistics with no basis ("the most common problem", "most mats are made from").
+
+Product accuracy: compare every statement about a product (name, price, material, thickness, dimensions, weight, colours, what it includes) with the shop facts you are given. A single statement that contradicts them is a serious failure of this criterion: score it 6 or lower however good the rest is, even if every other detail is right. If the article says nothing about our products, score what it does say; saying nothing wrong earns full marks.
 
 Originality: generic, padded text that could sit on any website, with no specifics, distinctions or practical detail, scores 5 or lower.
 
@@ -100,7 +129,7 @@ Repetition: judge against the existing pages you are given, especially the close
 For every criterion write one or two sentences of justification that quote the passage you relied on.
 
 Separately, list three things for the human reviewer:
-- inventedFacts: statements that contradict the catalogue, or assert specifics about our products or shop that the catalogue does not contain.
+- inventedFacts: only two things belong here. First, a statement that contradicts the shop facts. Second, a new specific about one of our products that the shop facts do not contain: a number, a material, a feature, a price, something it includes. A fair paraphrase of the shop facts, a sensible inference from them (a 115cm mat fits an adult), or an opinion about a product (which mat suits a child best) is not an invented fact; if you doubt one, put it under unsupportedClaims instead.
 - unsupportedClaims: factual claims you could not confirm.
 - religiousOrHealthStatements: every statement about religious practice or health, whether or not it seems right.
 
@@ -128,8 +157,16 @@ function userPrompt(input: EvaluationInput): string {
   return `Target query: ${input.targetQuery}
 Evidence for the target query: ${input.evidence}
 
-Product catalogue (the only source of truth about our products):
+Shop facts: everything the shop itself states about its products. This is the only source of truth about them. It has three parts: the product catalogue, the copy on each product's page, and the shop's own FAQs.
+
+Product catalogue:
 ${JSON.stringify(catalogue, null, 2)}
+
+Product page copy, by catalogue id:
+${JSON.stringify(PRODUCT_SEO, null, 2)}
+
+Shop FAQs:
+${FAQS.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n")}
 
 Existing pages on the site (path, title, summary):
 ${input.otherPages.map((p) => `${p.path}  ${p.title.split("|")[0].trim()}: ${p.description}`).join("\n")}
@@ -165,61 +202,103 @@ export async function evaluate(client: Anthropic, input: EvaluationInput): Promi
   return result;
 }
 
+/** Score the same article several times, in parallel. The gate decides on the medians. */
+export function evaluateRuns(client: Anthropic, input: EvaluationInput, runs = CONFIG.quality.runs): Promise<Evaluation[]> {
+  return Promise.all(Array.from({ length: runs }, () => evaluate(client, input)));
+}
+
+/** The middle value. With an even count, the lower of the two middle values. */
+export function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) / 2)];
+}
+
+export const totalOf = (e: Evaluation) => CRITERIA.reduce((sum, c) => sum + e[c.key].score, 0);
+
 export interface Verdict {
+  /** Median of the runs' totals. */
   total: number;
+  /** Each run's total, in run order. */
+  runTotals: number[];
+  /** Median score per criterion. */
+  medians: Record<CriterionKey, number>;
+  /** Median number of invented facts listed per run. */
+  invented: number;
   pass: boolean;
   /** Every reason the article failed, in plain words. Empty when it passed. */
   failedOn: string[];
   floors: { key: CriterionKey; name: string; score: number; min: number; pass: boolean }[];
 }
 
-/** Pass or fail, decided from config.json thresholds. */
-export function gate(e: Evaluation): Verdict {
+/**
+ * Pass or fail, from config.json thresholds. One article is scored several times; the
+ * decision uses the median of each criterion and the median of the totals, so a single
+ * unusual run cannot flip it. Pass a single evaluation to judge that run on its own.
+ */
+export function gate(runs: Evaluation[]): Verdict {
   const q = CONFIG.quality;
-  const total = CRITERIA.reduce((sum, c) => sum + e[c.key].score, 0);
+  const runTotals = runs.map(totalOf);
+  const total = median(runTotals);
+  const medians = Object.fromEntries(CRITERIA.map((c) => [c.key, median(runs.map((e) => e[c.key].score))])) as Record<CriterionKey, number>;
+  const invented = median(runs.map((e) => e.inventedFacts.length));
   const floors = CRITERIA.filter((c) => q.floors[c.key] !== undefined).map((c) => ({
     key: c.key,
     name: c.name,
-    score: e[c.key].score,
+    score: medians[c.key],
     min: q.floors[c.key]!,
-    pass: e[c.key].score >= q.floors[c.key]!,
+    pass: medians[c.key] >= q.floors[c.key]!,
   }));
   const failedOn = [
     ...(total < q.passMark ? [`total ${total} is under the pass mark of ${q.passMark}`] : []),
     ...floors.filter((f) => !f.pass).map((f) => `${f.name} ${f.score} is under its floor of ${f.min}`),
-    ...(e.inventedFacts.length ? [`${e.inventedFacts.length} invented fact(s)`] : []),
+    ...(invented > 0 ? [`invented facts were found (median of ${invented} per run)`] : []),
   ];
-  return { total, pass: failedOn.length === 0, failedOn, floors };
+  return { total, runTotals, medians, invented, pass: failedOn.length === 0, failedOn, floors };
 }
 
-/** Parts 4 and 5 of the pull request report, from one evaluation. */
-export function qualityReport(e: Evaluation, attempt: 1 | 2, firstAttempt?: QualityReport["firstAttempt"]): { quality: QualityReport; claims: ClaimsReport } {
-  const v = gate(e);
+const unique = (items: string[]) => [...new Set(items)];
+
+/** Parts 4 and 5 of the pull request report, from the runs of one evaluation. */
+export function qualityReport(runs: Evaluation[], attempt: 1 | 2, firstAttempt?: QualityReport["firstAttempt"]): { quality: QualityReport; claims: ClaimsReport } {
+  const v = gate(runs);
   return {
     quality: {
       attempt,
-      criteria: CRITERIA.map((c) => ({ name: c.name, score: e[c.key].score, max: c.max, justification: e[c.key].justification })),
+      runTotals: v.runTotals,
+      criteria: CRITERIA.map((c) => ({
+        name: c.name,
+        runs: runs.map((e) => e[c.key].score),
+        score: v.medians[c.key],
+        max: c.max,
+        // The justification shown is from a run that gave the median score.
+        justification: runs.find((e) => e[c.key].score === v.medians[c.key])![c.key].justification,
+      })),
       total: v.total,
       passMark: CONFIG.quality.passMark,
       floors: [
         ...v.floors.map((f) => ({ name: f.name, score: String(f.score), min: String(f.min), pass: f.pass })),
-        { name: "Invented facts", score: String(e.inventedFacts.length), min: "0 allowed", pass: e.inventedFacts.length === 0 },
+        { name: "Invented facts (per run)", score: runs.map((e) => e.inventedFacts.length).join(" / "), min: "median of 0", pass: v.invented === 0 },
       ],
       pass: v.pass,
       enforced: CONFIG.quality.enforce,
       firstAttempt,
     },
-    claims: { invented: e.inventedFacts, unsupported: e.unsupportedClaims, religiousOrHealth: e.religiousOrHealthStatements },
+    // Everything any run listed, so nothing a run noticed is hidden by the median.
+    claims: {
+      invented: unique(runs.flatMap((e) => e.inventedFacts)),
+      unsupported: unique(runs.flatMap((e) => e.unsupportedClaims)),
+      religiousOrHealth: unique(runs.flatMap((e) => e.religiousOrHealthStatements)),
+    },
   };
 }
 
 /** The evaluator's findings as instructions for the writer's one rewrite. */
-export function feedbackFor(e: Evaluation): string[] {
-  const v = gate(e);
+export function feedbackFor(runs: Evaluation[]): string[] {
+  const v = gate(runs);
   return [
     `A reviewer scored the article ${v.total} of 100 and it did not pass: ${v.failedOn.join("; ")}.`,
-    ...CRITERIA.map((c) => `${c.name} ${e[c.key].score}/${c.max}: ${e[c.key].justification}`),
-    ...e.inventedFacts.map((f) => `Invented fact, remove or correct it: ${f}`),
-    ...e.unsupportedClaims.map((f) => `Unsupported claim, remove it or make it something you can stand behind: ${f}`),
+    ...CRITERIA.map((c) => `${c.name} ${v.medians[c.key]}/${c.max}: ${runs.find((e) => e[c.key].score === v.medians[c.key])![c.key].justification}`),
+    ...unique(runs.flatMap((e) => e.inventedFacts)).map((f) => `Invented fact, remove or correct it: ${f}`),
+    ...unique(runs.flatMap((e) => e.unsupportedClaims)).map((f) => `Unsupported claim, remove it or make it something you can stand behind: ${f}`),
   ];
 }

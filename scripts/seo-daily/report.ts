@@ -28,7 +28,10 @@ export interface OverlapReport {
 
 export interface QualityReport {
   attempt: 1 | 2;
-  criteria: { name: string; score: number; max: number; justification: string }[];
+  /** Each run's total. The gate decides on the medians. */
+  runTotals: number[];
+  /** `score` is the median of `runs`; the justification comes from a run that gave the median. */
+  criteria: { name: string; runs: number[]; score: number; max: number; justification: string }[];
   total: number;
   passMark: number;
   floors: { name: string; score: string; min: string; pass: boolean }[];
@@ -133,13 +136,13 @@ ${run.checks.map((c) => `| ${cell(c.name)} | ${cell(c.measured)} | ${cell(c.limi
   if (isNotRun(run.quality)) out.push(notRun(run.quality));
   else {
     const q = run.quality;
-    out.push(`**${q.pass ? "Pass" : "FAIL"}: ${q.total} of 100** (pass mark ${q.passMark}). Attempt ${q.attempt} of 2.${
+    out.push(`**${q.pass ? "Pass" : "FAIL"}: ${q.total} of 100** (pass mark ${q.passMark}). Attempt ${q.attempt} of 2. Scored ${q.runTotals.length} times; totals per run: ${q.runTotals.join(" / ")}. The decision uses the median of each criterion and of the total.${
       q.enforced ? "" : " **The gate is not enforced yet**, so this result did not decide whether the pull request was opened."
     }
 
-| Criterion | Score | Justification |
-|---|---|---|
-${q.criteria.map((c) => `| ${cell(c.name)} | ${c.score} / ${c.max} | ${cell(c.justification)} |`).join("\n")}
+| Criterion | Each run | Median | Justification (from a median run) |
+|---|---|---|---|
+${q.criteria.map((c) => `| ${cell(c.name)} | ${c.runs.join(" / ")} | ${c.score} / ${c.max} | ${cell(c.justification)} |`).join("\n")}
 
 | Floor | Score | Minimum | Result |
 |---|---|---|---|
