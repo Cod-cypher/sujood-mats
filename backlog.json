@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-03T06:02:48.768Z",
+  "builtAt": "2026-12-04T06:00:35.257Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -58,7 +58,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which mat features, such as padding thickness, foam type and firmness, make kneeling and prostrating more comfortable for sore knees.",
+      "angle": "Explains which mat features such as thickness, foam type and density make kneeling and prostration more comfortable for sore knees.",
       "reason": "intent overlap of 92 with /orthopedic-prayer-mats/: Dedicated page on orthopedic prayer mats for knee and joint pain answers the same searcher need. Improve /orthopedic-prayer-mats/ for \"prayer mat for knee pain\": 39 impressions, 2 clicks, average position 9.9 over 90 days.",
       "updates": "/orthopedic-prayer-mats/"
     },
@@ -217,7 +217,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which prayer mat materials can go in a washing machine, the settings to use, and when to hand wash or spot clean instead.",
+      "angle": "Covers which prayer mat materials can safely go in a washing machine, which settings to use, and when to hand wash or spot clean instead.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
@@ -1937,7 +1937,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Describes the typical width of each prayer space in mosque carpets and how mosque prayer rows compare with individual mat sizes.",
+      "angle": "Describes typical per-person row widths and spacing in mosque carpets compared with individual prayer mat sizes.",
       "reason": "pull request opened on 2026-12-02 for /prayer-mat-size-in-mosque/"
     },
     {
@@ -2060,7 +2060,7 @@
         ]
       },
       "status": "covered",
-      "angle": "Gives common prayer mat dimensions in centimetres, millimetres and inches, and explains how to choose a size based on the user's height and how the mat will be used.",
+      "angle": "Lists common prayer mat dimensions in centimetres, millimetres and inches, and explains how to choose a size based on height and use.",
       "reason": "intent overlap of 95 with /prayer-mat-size-guide/: A dedicated size guide giving dimensions in cm and inches, which is the same question."
     },
     {
@@ -3859,8 +3859,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Gives practical steps for setting up a home prayer corner, including choosing a quiet spot, finding the qibla direction, choosing a mat and storage, and adding lighting and shelving.",
-      "reason": "pull request opened on 2026-12-03 for /prayer-corner-at-home/"
+      "reason": "an open pull request already covers it: New guide: How to create a prayer corner at home"
     },
     {
       "targetQuery": "how to use islamic prayer beads",
@@ -4104,7 +4103,7 @@
         ]
       },
       "status": "excluded",
-      "reason": "not about Muslim prayer mats (judged by the classifier)"
+      "reason": "commercial query (judged by the classifier)"
     },
     {
       "targetQuery": "shop mats",
