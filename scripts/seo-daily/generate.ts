@@ -29,6 +29,7 @@ import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import { CONFIG } from "./config";
 import { buildContext, knownPages } from "./context";
 import { evaluateRuns, feedbackFor, gate, qualityReport } from "./evaluate";
+import { imageReport } from "./images";
 import { pageParts } from "./pageParts";
 import { buildReport } from "./report";
 import { intentOverlap, overlapReport, type OverlapResult } from "./overlap";
@@ -70,10 +71,13 @@ export const PageSchema = z.object({
       heading: z.string(),
       blocks: z.array(
         z.object({
-          type: z.enum(["paragraph", "list", "table"]),
-          text: z.string().describe('The paragraph text. Empty string when type is "list".'),
+          type: z.enum(["paragraph", "list", "table", "productImage", "diagram"]),
+          text: z.string().describe('The paragraph text. Empty string unless type is "paragraph".'),
           items: z.array(z.string()).describe('The list items. Empty array unless type is "list".'),
           rows: z.array(z.array(z.string())).describe('The table rows; the first row is the header. Empty array unless type is "table".'),
+          productId: z.string().describe('The catalogue id of the product whose photograph to show. Empty string unless type is "productImage".'),
+          diagram: z.string().describe('"size-comparison" or "thickness-comparison". Empty string unless type is "diagram".'),
+          productIds: z.array(z.string()).describe('The catalogue ids of the two or three products a diagram compares. Empty array unless type is "diagram".'),
         })
       ),
     })
@@ -112,6 +116,14 @@ Style, matching the pages already on the site:
 - Answer the question in the first lines of the page, then explain.
 - Headings are short and in sentence case.
 - Use a table only to compare several things across the same attributes; otherwise paragraphs and lists.
+
+Images:
+- Most pages need no image, and a page with none is a good page. Never add one to fill space or to break up text.
+- A "productImage" block shows the catalogue photograph of one of our products. Use it only inside a section that discusses that product by name, at most once per product. You give only the catalogue id; the picture, its alt text and its caption come from the catalogue.
+- A "diagram" block draws one of two diagrams from the catalogue's own numbers: "size-comparison" (our mats as rectangles to the same scale) or "thickness-comparison" (their thicknesses as bars to the same scale). Use one only in a section that compares the sizes or the thicknesses of the products you list in productIds, and only when seeing it helps more than reading the numbers.
+- There are no other images. Do not describe, request or refer to any picture that these two blocks cannot produce.
+
+More on style:
 - FAQs are optional: none to ${CONFIG.checks.faqsMax}. Include one only when it is a real follow-up question a reader of this page would still have, and take them from the closely related searches you are given when there are any. Do not restate the body as questions. An answer is two or three sentences of plain text that stands on its own.
 
 Accuracy matters more than anything else here, because the shop publishes this under its own name:
@@ -395,7 +407,7 @@ async function main() {
       ids: page.productIds ?? mentioned.map((p) => p.id),
       priceRendering: `${priceCheck.measured}. A price is stored as a {{price:id}} placeholder and filled in from the catalogue each time the site is built, so it follows the catalogue.`,
     },
-    images: { none: "Generated pages are text only until image support is built (planned as PR G)." },
+    images: imageReport(page),
     links: {
       out: linksOut,
       // Each insertion with the section it goes into, as that section reads today.

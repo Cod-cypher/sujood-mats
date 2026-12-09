@@ -11,6 +11,10 @@
     "closestPages": 3,
     "runs": 3
   },
+  "images": {
+    "maxPerPage": 3,
+    "maxBytes": 350000
+  },
   "review": {
     "everyDays": 7,
     "maxProposalsPerRun": 2,

@@ -185,7 +185,9 @@ Prices: ${run.products.priceRendering}`);
   else {
     out.push(`| Source | Alt text | Dimensions | File size |
 |---|---|---|---|
-${run.images.map((i) => `| \`${i.source}\` | ${cell(i.alt)} | ${i.width} × ${i.height} | ${Math.round(i.bytes / 1024)} KB |`).join("\n")}`);
+${run.images.map((i) => `| ${cell(i.source)} | ${cell(i.alt)} | ${i.width} × ${i.height} | ${Math.max(1, Math.round(i.bytes / 1024))} KB |`).join("\n")}
+
+Photographs are served as responsive WebP files and loaded lazily; the file size shown is the largest variant. A diagram is drawn by code from the catalogue's numbers, not written by the model: check that it helps.`);
   }
 
   out.push("## 8. Links");

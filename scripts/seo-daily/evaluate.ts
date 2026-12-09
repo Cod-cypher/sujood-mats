@@ -81,6 +81,8 @@ export function structuredText(bodyHtml: string): string {
     .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/g, (_, t) => `\n\n### ${plainText(t)}\n\n`)
     .replace(/<tr[^>]*>([\s\S]*?)<\/tr>/g, (_, row: string) => `\n| ${[...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => plainText(c[1])).join(" | ")} |`)
     .replace(/<li[^>]*>([\s\S]*?)<\/li>/g, (_, t) => `\n- ${plainText(t)}`)
+    // A diagram reads as its description, not as the labels drawn inside it.
+    .replace(/<svg[^>]*\baria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, (_, alt) => ` [diagram: ${plainText(alt)}] `)
     .replace(/<img[^>]*\balt="([^"]*)"[^>]*>/g, (_, alt) => ` [image: ${plainText(alt)}] `)
     .replace(/<\/(p|ul|ol|table|div|figure|figcaption)>/g, "\n\n")
     .split("\n")

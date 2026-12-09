@@ -8,15 +8,26 @@
 // every piece of text, so nothing the model wrote reaches the page unescaped.
 
 import { PRODUCTS } from "../data";
+import { webpSrcSet } from "../images";
+import { drawDiagram } from "./diagrams";
 import { esc } from "./escape";
 import type { Faq, SeoPage } from "./types";
 
 export interface GeneratedBlock {
-  /** "paragraph" uses `text`; "list" uses `items`; "table" uses `rows`, whose first row is the header. */
-  type: "paragraph" | "list" | "table";
+  /**
+   * "paragraph" uses `text`; "list" uses `items`; "table" uses `rows`, whose first row is
+   * the header; "productImage" uses `productId`; "diagram" uses `diagram` and `productIds`.
+   */
+  type: "paragraph" | "list" | "table" | "productImage" | "diagram";
   text: string;
   items: string[];
   rows?: string[][];
+  /** For a product photograph: the catalogue ID of the product shown. */
+  productId?: string;
+  /** For a diagram: its name (see diagrams.ts). */
+  diagram?: string;
+  /** For a diagram: the catalogue IDs of the products it compares. */
+  productIds?: string[];
 }
 
 export interface GeneratedSection {
@@ -137,11 +148,53 @@ ${b.items.map((item) => `        <li>${inline(item, isKnownPath)}</li>`).join("\
 ${body.map((r) => `        <tr>${r.map((c) => `<td>${inline(c, isKnownPath)}</td>`).join("")}</tr>`).join("\n")}
       </table>`;
   }
+  if (b.type === "productImage") {
+    const image = productImage(b.productId ?? "");
+    return `      <figure class="page-figure">
+        <a href="${esc(image.href)}"><img class="inline" src="${esc(image.src)}" srcset="${esc(webpSrcSet(image.src))}" sizes="(min-width: 760px) 720px, 100vw" width="${IMAGE_WIDTH}" height="${IMAGE_HEIGHT}" loading="lazy" decoding="async" alt="${esc(image.alt)}" /></a>
+        <figcaption>${esc(image.caption)}</figcaption>
+      </figure>`;
+  }
+  if (b.type === "diagram") {
+    const diagram = drawDiagram(b.diagram ?? "", b.productIds ?? []);
+    return `      <figure class="page-figure">
+        ${diagram.svg}
+      </figure>`;
+  }
   return `      <p>${inline(b.text, isKnownPath)}</p>`;
 }
 
-/** The text units of one block: its paragraph, its list items, or its table cells. */
-export const blockText = (b: GeneratedBlock): string[] => (b.type === "list" ? b.items : b.type === "table" ? (b.rows ?? []).flat() : [b.text]);
+/** Product photographs are all this size; the smaller WebP variants are chosen by the browser. */
+export const IMAGE_WIDTH = 1200;
+export const IMAGE_HEIGHT = 896;
+
+/**
+ * The catalogue photograph of a product, with alt text and caption built from the
+ * catalogue so they always describe what is shown. Throws on an unknown ID.
+ */
+export function productImage(productId: string): { src: string; href: string; alt: string; caption: string } {
+  const p = PRODUCTS.find((x) => x.id === productId);
+  if (!p) throw new Error(`a generated page shows an image of "${productId}", but the catalogue has no product with that ID`);
+  const colour = p.colorways.find((c) => (c.imageUrl ?? p.imageUrl) === p.imageUrl)?.name;
+  const name = p.name.replace(/^The /, "");
+  return {
+    src: p.imageUrl,
+    href: `/products/${p.slug}/`,
+    alt: `${name} prayer mat${colour ? ` in ${colour}` : ""}`,
+    caption: `${p.name}${colour ? `, ${colour}` : ""}`,
+  };
+}
+
+/** The product photographs and diagrams of a page, in order. */
+export function imageBlocks(c: GeneratedPageContent): { block: GeneratedBlock; heading: string; sectionText: string }[] {
+  return c.sections.flatMap((s) =>
+    s.blocks.filter((b) => b.type === "productImage" || b.type === "diagram").map((block) => ({ block, heading: s.heading, sectionText: [s.heading, ...s.blocks.flatMap(blockText)].join("\n") }))
+  );
+}
+
+/** The text units of one block: its paragraph, its list items, or its table cells. An image has none. */
+export const blockText = (b: GeneratedBlock): string[] =>
+  b.type === "list" ? b.items : b.type === "table" ? (b.rows ?? []).flat() : b.type === "productImage" || b.type === "diagram" ? [] : [b.text];
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 /** HTML to the plain text a reader sees, on one line. */
@@ -206,6 +259,10 @@ export function toSeoPage(c: GeneratedPageContent, isKnownPath: (path: string) =
     cardBlurb: c.cardBlurb,
     related: c.related,
     noindex: c.noindex,
+    // Share image: the first product photograph on the page, otherwise the site's default logo.
+    image: c.sections.flatMap((s) => s.blocks).find((b) => b.type === "productImage" && PRODUCTS.some((p) => p.id === b.productId))
+      ? productImage(c.sections.flatMap((s) => s.blocks).find((b) => b.type === "productImage")!.productId!).src
+      : undefined,
     faqs: c.faqs.map((f) => ({ question: f.question, answer: withPrices(f.answer) })),
     bodyHtml: `
 ${c.sections
