@@ -29,6 +29,7 @@ import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import { CONFIG } from "./config";
 import { buildContext, knownPages } from "./context";
 import { evaluateRuns, feedbackFor, gate, qualityReport } from "./evaluate";
+import { pageParts } from "./pageParts";
 import { buildReport } from "./report";
 import { intentOverlap, overlapReport, type OverlapResult } from "./overlap";
 import { loadEvidence, logRejected, rejectedFile, rejectedTitles, searchConsoleEvidence } from "./research";
@@ -86,7 +87,7 @@ export const PageSchema = z.object({
         sentence: z.string().describe("One sentence, in that page's voice, containing one [text](/new-page-slug/) link to the new page"),
       })
     )
-    .describe("Zero to three sentences to add to existing pages so they link to the new page. Empty if none fits naturally."),
+    .describe("Zero to two sentences to add to existing pages so they link to the new page. Empty if none fits naturally."),
 });
 
 const avoid = (process.env.SEO_AVOID || "")
@@ -129,7 +130,7 @@ Links:
 - FAQ questions and answers, the title, description and lede are plain text with no markup.
 
 Links from existing pages to the new one (inboundLinks):
-- A new page that nothing links to is hard for readers and search engines to find. Look through the existing page contents in the user message for up to three places where a reader of that section would be glad to be pointed to the new page.
+- A new page that nothing links to is hard for readers and search engines to find. Look through the existing page contents in the user message for one or two places where a reader of that section would be glad to be pointed to the new page.
 - For each, write one sentence that reads as part of that section, in the same voice, with one link to the new page. It is added as its own short paragraph at the end of the section, so it must make sense there without the sentence before it.
 - Only where it fits. A link forced into an unrelated section is worse than none: return fewer, or an empty list, if the fit is weak. Use each existing page at most once, and skip a page marked as already having ${CONFIG.checks.inboundPerPageMax} added links.
 - The sentence must not state anything about the existing page's topic that the page does not already say.`;
@@ -395,7 +396,15 @@ async function main() {
       priceRendering: `${priceCheck.measured}. A price is stored as a {{price:id}} placeholder and filled in from the catalogue each time the site is built, so it follows the catalogue.`,
     },
     images: { none: "Generated pages are text only until image support is built (planned as PR G)." },
-    links: { out: linksOut, inbound },
+    links: {
+      out: linksOut,
+      // Each insertion with the section it goes into, as that section reads today.
+      inbound: inbound.map((l) => {
+        const source = LINK_SOURCE_PAGES.find((p) => p.path === l.from)!;
+        const section = pageParts(source).find((s) => s.heading.trim().toLowerCase() === l.afterHeading.trim().toLowerCase());
+        return { ...l, sectionBefore: section ? section.text.split("\n").filter(Boolean) : undefined };
+      }),
+    },
   });
 
   if (flag("--dry-run")) {

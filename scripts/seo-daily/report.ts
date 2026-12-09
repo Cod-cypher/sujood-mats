@@ -74,7 +74,8 @@ export interface RunReport {
   claims: ClaimsReport | NotRun;
   products: ProductsReport | NotRun;
   images: ImageReport[] | { none: string } | NotRun;
-  links: { out: string[]; inbound: InboundLink[] } | NotRun;
+  /** `sectionBefore` is the older page's section as it reads now, line by line, so the insertion is shown in context. */
+  links: { out: string[]; inbound: (InboundLink & { sectionBefore?: string[] })[] } | NotRun;
 }
 
 const PARTS = ["page", "topic", "overlap", "checks", "quality", "claims", "products", "images", "links"] as const;
@@ -192,9 +193,15 @@ ${run.images.map((i) => `| \`${i.source}\` | ${cell(i.alt)} | ${i.width} × ${i.
   else {
     out.push(`Internal links out:\n\n${list(run.links.out.map((l) => `\`${l}\``), "None.")}
 
-Sentences added to older pages (stored in this page's file; the older pages' own files are not edited):\n\n${
+Link insertions proposed in older pages. Each is one sentence added at the end of a section; nothing else in that page changes. The sentence is stored in this page's file and inserted when the site is built, so the older page's own file is not edited.\n\n${
       run.links.inbound.length
-        ? run.links.inbound.map((l) => `- \`${l.from}\`, end of the section "${l.afterHeading}":\n  \`\`\`diff\n  + ${l.sentence}\n  \`\`\``).join("\n")
+        ? run.links.inbound
+            .map((l) => {
+              // The section as it reads now (unchanged lines), then the one added line.
+              const context = (l.sectionBefore ?? []).map((line) => `    ${line}`);
+              return `- \`${l.from}\`, section "${l.afterHeading}":\n  \`\`\`diff\n${[...context, `  + ${l.sentence}`].join("\n")}\n  \`\`\``;
+            })
+            .join("\n")
         : "None. No existing page had a natural place for one."
     }`);
   }
