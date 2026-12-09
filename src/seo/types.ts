@@ -35,4 +35,6 @@ export interface SeoPage {
   image?: string;
   /** Extra JSON-LD node(s) merged into the page @graph (e.g. Product). */
   jsonLd?: Record<string, unknown>[];
+  /** Keep the page out of search results and the sitemap, while still serving it. */
+  noindex?: boolean;
 }

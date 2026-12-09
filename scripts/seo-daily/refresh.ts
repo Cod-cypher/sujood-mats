@@ -71,6 +71,8 @@ export interface RecordedCandidate {
   path: string;
   reason: string;
   sentences?: string[];
+  /** Search Console queries behind the finding, when the performance review recorded it. */
+  queries?: QueryEvidence[];
 }
 
 /** One line of the refresh log, kept on the state branch. */
@@ -96,7 +98,16 @@ export function refreshCandidates(backlog: BacklogItem[], recorded: RecordedCand
     c.queries.push({ query: item.targetQuery, impressions: sc.impressions, clicks: sc.clicks, position: sc.position, days: sc.days });
     c.impressions += sc.impressions;
   }
-  for (const r of recorded) get(r.path).findings.push(r.reason, ...(r.sentences ?? []));
+  for (const r of recorded) {
+    const c = get(r.path);
+    c.findings.push(r.reason, ...(r.sentences ?? []));
+    for (const q of r.queries ?? []) {
+      // The same query may already be there from the backlog; count it once.
+      if (c.queries.some((x) => x.query === q.query)) continue;
+      c.queries.push(q);
+      c.impressions += q.impressions;
+    }
+  }
 
   const blockedUntil = (p: string) =>
     Math.max(
@@ -322,7 +333,7 @@ async function main() {
   const eligible = new Set(SEO_PAGES.filter((p) => p.schema === "article").map((p) => p.path));
   const logFile = stateFile("refreshed.json");
   const log = loadJson<RefreshLogEntry[]>(logFile, []);
-  const all = refreshCandidates(loadBacklog(stateFile("backlog.json")), loadJson<RecordedCandidate[]>(path.join(HERE, "refresh-candidates.json"), []), log, eligible);
+  const all = refreshCandidates(loadBacklog(stateFile("backlog.json")), [...loadJson<RecordedCandidate[]>(path.join(HERE, "refresh-candidates.json"), []), ...loadJson<RecordedCandidate[]>(stateFile("review-candidates.json"), [])], log, eligible);
   // A page with an open refresh pull request is not proposed again.
   const waiting = (process.env.SEO_OPEN_REFRESH_TITLES || "").toLowerCase();
   const available = all.filter((c) => !waiting.includes(findSeoPage(c.path)!.h1.toLowerCase()));

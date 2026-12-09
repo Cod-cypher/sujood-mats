@@ -74,6 +74,8 @@ export interface GeneratedPageContent {
    * address. It then replaces that page; deleting this file brings the earlier version back.
    */
   refresh?: { date: string; queries: string[] };
+  /** Keep the page out of search results and the sitemap, while still serving it. */
+  noindex?: boolean;
 }
 
 export const generatedPath = (slug: string) => `/${slug}/`;
@@ -203,6 +205,7 @@ export function toSeoPage(c: GeneratedPageContent, isKnownPath: (path: string) =
     cardTitle: c.cardTitle,
     cardBlurb: c.cardBlurb,
     related: c.related,
+    noindex: c.noindex,
     faqs: c.faqs.map((f) => ({ question: f.question, answer: withPrices(f.answer) })),
     bodyHtml: `
 ${c.sections

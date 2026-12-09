@@ -227,6 +227,7 @@ ${related
     path: page.path,
     ogType: page.schema === "product" ? "product" : page.schema === "collection" ? "website" : "article",
     image: page.image,
+    robots: page.noindex ? "noindex, follow" : undefined,
     graph: buildGraph(page),
   })}
   <body>

@@ -25,6 +25,8 @@ BOT_DIR="${SEO_BOT_DIR:-/opt/sujood-seo-bot}"
 MAX_OPEN="${SEO_MAX_OPEN_PRS:-7}"
 NEW_LABEL="new-page"
 REFRESH_LABEL="refresh"
+PROPOSAL_LABEL="proposal"
+PAUSE_LABEL="seo-paused"
 # Pages opened before the labels were renamed still count towards the caps.
 OLD_LABEL="seo-daily"
 TODAY="$(date -u +%F)"
@@ -73,7 +75,9 @@ open_pr() {
   branch="$1/$TODAY-$slug"
   npm run --silent lint
   git checkout -q -B "$branch"
-  git add "src/seo/generated/$slug.json"
+  # A new page or a refresh is one file. A review proposal may remove a page, add a
+  # redirect and repoint links in other pages, so everything under these paths is taken.
+  git add -A src/seo/generated src/seo/redirects.json
   git -c user.name="Sujood SEO bot" -c user.email="seo-bot@users.noreply.github.com" commit -q -m "$3: $slug"
   git push -q --force origin "$branch"
   url="$(gh pr create --base main --head "$branch" --label "$2" --title "$(cat "$OUT/title.txt")" --body-file "$OUT/body.md")"
@@ -102,9 +106,15 @@ REFRESH_DATES="$(opened_dates "$REFRESH_LABEL")"
 npm run --silent seo:research || log "search research failed; using the data already collected"
 SEO_AVOID="$OPEN_NEW" npm run --silent seo:topics > "$OUT/backlog.txt" || { log "building the backlog failed"; cat "$OUT/backlog.txt"; exit 1; }
 
+# The performance review can pause writing by opening an issue labelled seo-paused.
+# Nothing is written while one is open; closing it resumes.
+PAUSED="$(gh issue list --state open --label "$PAUSE_LABEL" --limit 1 --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+
 # ---- 1. A new page ---------------------------------------------------------------------
 OPEN_COUNT="$(printf '%s' "$OPEN_NEW" | grep -c . || true)"
-if [ "$OPEN_COUNT" -ge "$MAX_OPEN" ]; then
+if [ -n "$PAUSED" ]; then
+  log "new page: writing is paused by issue #$PAUSED; close it to resume"
+elif [ "$OPEN_COUNT" -ge "$MAX_OPEN" ]; then
   log "new page: $OPEN_COUNT pages are waiting for review (limit $MAX_OPEN); not writing another"
 elif printf '%s\n' "$NEW_DATES" | grep -q "^$TODAY"; then
   log "new page: one was already opened today"
@@ -125,7 +135,9 @@ else
 fi
 
 # ---- 2. A refresh of an existing page --------------------------------------------------
-if printf '%s\n' "$REFRESH_DATES" | grep -q "^$TODAY"; then
+if [ -n "$PAUSED" ]; then
+  log "refresh: writing is paused by issue #$PAUSED; close it to resume"
+elif printf '%s\n' "$REFRESH_DATES" | grep -q "^$TODAY"; then
   log "refresh: one was already opened today"
 else
   log "refresh: looking for a page that is due"
@@ -142,5 +154,39 @@ else
   back_to_main
   npm run --silent seo:state -- push "Pipeline run $TODAY: refresh step"
 fi
+
+# ---- 3. Performance review -------------------------------------------------------------
+# Runs when the last review is at least review.everyDays old. It writes a report to the
+# state branch, opens proposal pull requests (never changes a page itself), hands refresh
+# candidates to step 2 of later runs, and may pause writing.
+set +e
+npm run --silent seo:review -- --out-dir "$OUT" > "$OUT/review.txt"
+STATUS=$?
+set -e
+case "$STATUS" in
+  0)
+    log "review: done; report saved on the seo-state branch under reports/"
+    COUNT="$(cat "$OUT/proposal-count.txt" 2>/dev/null || echo 0)"
+    gh label create "$PROPOSAL_LABEL" --description "A change proposed by the performance review" --color D93F0B >/dev/null 2>&1 || true
+    i=0
+    while [ "$i" -lt "$COUNT" ]; do
+      if npm run --silent seo:review -- --apply "$i" --out-dir "$OUT"; then
+        open_pr "proposal" "$PROPOSAL_LABEL" "Review proposal"
+      else
+        log "review: proposal $i could not be prepared"
+        back_to_main
+      fi
+      i=$((i + 1))
+    done
+    if [ -f "$OUT/pause.md" ] && [ -z "$PAUSED" ]; then
+      gh label create "$PAUSE_LABEL" --description "Open = the SEO pipeline writes nothing" --color B60205 >/dev/null 2>&1 || true
+      URL="$(gh issue create --title "SEO pipeline paused: the performance review needs a look" --label "$PAUSE_LABEL" --body-file "$OUT/pause.md")"
+      log "review: writing is now paused; see $URL"
+    fi
+    npm run --silent seo:state -- push "Pipeline run $TODAY: performance review"
+    ;;
+  4) log "review: not due yet" ;;
+  *) log "review: failed with status $STATUS"; cat "$OUT/review.txt" ;;
+esac
 
 log "run finished"

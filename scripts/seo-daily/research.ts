@@ -91,13 +91,20 @@ async function googleToken(keyFile: string): Promise<string> {
   return res.access_token;
 }
 
-async function searchConsole(keyFile: string): Promise<Evidence["searchConsole"]> {
-  const auth = { authorization: `Bearer ${await googleToken(keyFile)}` };
-  const api = "https://www.googleapis.com/webmasters/v3/sites";
+const SITES_API = "https://www.googleapis.com/webmasters/v3/sites";
+export const defaultKeyFile = () => process.env.GSC_KEY_FILE || path.join(ROOT, "gsc-key.json");
 
+/** A signed-in connection to the site's Search Console property. One client for every caller. */
+export interface SearchConsoleSession {
+  auth: { authorization: string };
+  site: string;
+}
+
+export async function searchConsoleSession(keyFile = defaultKeyFile()): Promise<SearchConsoleSession> {
+  const auth = { authorization: `Bearer ${await googleToken(keyFile)}` };
   let site = process.env.GSC_SITE;
   if (!site) {
-    const sites: { siteUrl: string }[] = (await getJson(api, { headers: auth })).siteEntry ?? [];
+    const sites: { siteUrl: string }[] = (await getJson(SITES_API, { headers: auth })).siteEntry ?? [];
     site = sites.find((s) => s.siteUrl.includes("sujoodmats.com"))?.siteUrl;
     if (!site) {
       const email = JSON.parse(readFileSync(keyFile, "utf8")).client_email;
@@ -106,17 +113,52 @@ async function searchConsole(keyFile: string): Promise<Evidence["searchConsole"]
       );
     }
   }
+  return { auth, site };
+}
 
+export interface PerformanceRow {
+  query: string;
+  page: string;
+  impressions: number;
+  clicks: number;
+  position: number;
+}
+
+/** Search Console's rows for the last `days` days: one per query and URL of ours. */
+export async function searchRows(session: SearchConsoleSession, days: number): Promise<PerformanceRow[]> {
   const day = (offset: number) => new Date(Date.now() - offset * DAY).toISOString().slice(0, 10);
   const rows: { keys: [string, string]; impressions: number; clicks: number; position: number }[] =
     (
-      await getJson(`${api}/${encodeURIComponent(site)}/searchAnalytics/query`, {
+      await getJson(`${SITES_API}/${encodeURIComponent(session.site)}/searchAnalytics/query`, {
         method: "POST",
-        headers: { ...auth, "content-type": "application/json" },
+        headers: { ...session.auth, "content-type": "application/json" },
         // Search Console data lags by about two days.
-        body: JSON.stringify({ startDate: day(GSC_DAYS + 2), endDate: day(2), dimensions: ["query", "page"], rowLimit: 5000 }),
+        body: JSON.stringify({ startDate: day(days + 2), endDate: day(2), dimensions: ["query", "page"], rowLimit: 5000 }),
       })
     ).rows ?? [];
+  return rows
+    .filter((r) => r.keys[0].length <= 80 && !/site:|inurl:|intitle:/.test(r.keys[0]))
+    .map((r) => ({ query: r.keys[0], page: r.keys[1].replace(/^https?:\/\/[^/]+/, ""), impressions: r.impressions, clicks: r.clicks, position: Math.round(r.position * 10) / 10 }));
+}
+
+/**
+ * Whether Google has a page in its index, from the URL Inspection API.
+ * `verdict` is PASS when it is indexed; `coverage` is Google's own wording.
+ */
+export async function inspectUrl(session: SearchConsoleSession, url: string): Promise<{ verdict: string; coverage: string; lastCrawl?: string }> {
+  const res = await getJson("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+    method: "POST",
+    headers: { ...session.auth, "content-type": "application/json" },
+    body: JSON.stringify({ inspectionUrl: url, siteUrl: session.site }),
+  });
+  const status = res.inspectionResult?.indexStatusResult ?? {};
+  return { verdict: status.verdict ?? "UNKNOWN", coverage: status.coverageState ?? "unknown", lastCrawl: status.lastCrawlTime };
+}
+
+async function searchConsole(keyFile: string): Promise<Evidence["searchConsole"]> {
+  const session = await searchConsoleSession(keyFile);
+  const site = session.site;
+  const rows = (await searchRows(session, GSC_DAYS)).map((r) => ({ keys: [r.query, `https://x${r.page}`] as [string, string], impressions: r.impressions, clicks: r.clicks, position: r.position }));
 
   const clean = rows.filter((r) => r.keys[0].length <= 80 && !/site:|inurl:|intitle:/.test(r.keys[0]));
   const perUrl = clean
