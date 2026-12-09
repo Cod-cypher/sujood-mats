@@ -172,3 +172,9 @@ footer.site .legal a { text-decoration: underline; }
   footer.site .cols { flex-shrink: 0; }
   footer.site .legal { width: 208px; flex-shrink: 0; text-align: right; }
 }
+
+/* Product photographs and diagrams in generated pages */
+.page-figure { margin: 22px 0; }
+.page-figure img { width: 100%; height: auto; display: block; }
+.page-figure svg.diagram { display: block; color: var(--text); }
+.page-figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; text-align: center; }

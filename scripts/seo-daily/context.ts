@@ -1,6 +1,10 @@
 // Builds what the checks need to know about the live site: its pages, products and the
 // facts the shop states. Shared by the generator and by `npm run seo:check`.
 
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { FAQS, PRODUCTS } from "../../src/data";
 import { GENERATED_CONTENT } from "../../src/seo/generated/index";
 import { generatedPath, sectionsOf } from "../../src/seo/generatedPage";
@@ -24,6 +28,14 @@ export const catalogueText = JSON.stringify([
   PRODUCT_SEO,
   FAQS,
 ]).toLowerCase();
+
+const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "public");
+
+/** Size of an image as a page serves it: the 1200px WebP variant of a product photograph. */
+export function imageBytes(src: string): number | undefined {
+  const file = path.join(PUBLIC, src.replace(/\.jpg$/, "-1200.webp"));
+  return existsSync(file) ? statSync(file).size : undefined;
+}
 
 /** Our brand and product names. A search for one of them is a search for a shop page. */
 export const ownNames = ["sujood", ...PRODUCTS.map((p) => p.name.replace(/^The /, "")), ...PRODUCTS.map((p) => p.name.replace(/^The /, "").split(" ")[0])];
@@ -74,6 +86,7 @@ export function buildContext(self?: string, waiting: string[] = []): ValidationC
       headings: sectionsOf(p.bodyHtml).map((s) => s.heading),
       inboundCount: inboundLinkCount(p.path),
     })),
+    imageBytes,
     recentPages: older.map((c) => ({ path: generatedPath(c.slug), headings: c.sections.map((s) => s.heading) })),
   };
 }

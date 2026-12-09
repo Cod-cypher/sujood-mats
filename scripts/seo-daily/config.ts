@@ -21,6 +21,12 @@ export interface Config {
     /** How many times each page is scored. The gate decides on the median of each criterion and of the total. */
     runs: number;
   };
+  images: {
+    /** A page may hold at most this many product photographs and diagrams together. Zero is always fine. */
+    maxPerPage: number;
+    /** Largest file a product photograph may be, as served (its 1200px WebP variant). */
+    maxBytes: number;
+  };
   review: {
     /** The performance review runs when the last one is at least this many days old. */
     everyDays: number;

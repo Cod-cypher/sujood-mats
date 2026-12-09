@@ -4,7 +4,8 @@
 //
 // All limits come from config.json; banned phrases from banned-claims.json.
 
-import { allText, generatedPath, linksIn, priceTokens, type GeneratedPageContent } from "../../src/seo/generatedPage";
+import { drawDiagram } from "../../src/seo/diagrams";
+import { allText, generatedPath, imageBlocks, linksIn, priceTokens, productImage, type GeneratedPageContent } from "../../src/seo/generatedPage";
 import { BANNED_CLAIMS, CONFIG } from "./config";
 
 export interface CheckResult {
@@ -37,6 +38,8 @@ export interface ValidationContext {
   linkSources: { path: string; headings: string[]; inboundCount: number }[];
   /** Section headings of the most recent generated pages, newest first. */
   recentPages: { path: string; headings: string[] }[];
+  /** Size in bytes of an image file as served, or undefined when the file does not exist. */
+  imageBytes: (src: string) => number | undefined;
 }
 
 // First path segments used by the app itself.
@@ -334,6 +337,47 @@ export function runChecks(c: GeneratedPageContent, ctx: ValidationContext): Chec
       "none, unless the catalogue states it (medical and ruling phrases never)",
       hits.map((h) => `"${h.phrase}" is a ${h.category} claim that our catalogue does not make; remove it`)
     );
+  }
+
+  // Images: zero is a valid outcome. Each one must exist, be small enough, and show a
+  // product the section it sits in is actually about.
+  {
+    const images = imageBlocks(c);
+    const problems: string[] = [];
+    const shown: string[] = [];
+    if (images.length > CONFIG.images.maxPerPage) problems.push(`${images.length} images; a page may hold at most ${CONFIG.images.maxPerPage}`);
+    for (const { block: b, heading, sectionText } of images) {
+      const named = (id: string) => {
+        const p = ctx.products.find((x) => x.id === id);
+        return Boolean(p && (sectionText.toLowerCase().includes(p.name.toLowerCase().replace(/^the /, "")) || sectionText.includes(`/products/${p.slug}/`)));
+      };
+      if (b.type === "productImage") {
+        const id = b.productId ?? "";
+        if (!ctx.products.some((p) => p.id === id)) {
+          problems.push(`an image in "${heading}" shows "${id}", which is not a catalogue ID`);
+          continue;
+        }
+        const image = productImage(id);
+        const bytes = ctx.imageBytes(image.src);
+        shown.push(`photo of ${id}${bytes === undefined ? "" : ` (${Math.round(bytes / 1024)} KB)`}`);
+        if (bytes === undefined) problems.push(`the image file for "${id}" (${image.src}) does not exist`);
+        else if (bytes > CONFIG.images.maxBytes) problems.push(`the image for "${id}" is ${Math.round(bytes / 1024)} KB; the limit is ${Math.round(CONFIG.images.maxBytes / 1024)} KB`);
+        if (!image.alt.trim()) problems.push(`the image for "${id}" has no alt text`);
+        if (!named(id)) problems.push(`the section "${heading}" shows a photo of "${id}" but does not discuss that product; show a product only where it is discussed`);
+        if (c.productIds && !c.productIds.includes(id)) problems.push(`the page shows a photo of "${id}" but productIds does not list it`);
+      } else {
+        const ids = b.productIds ?? [];
+        shown.push(`${b.diagram} diagram of ${ids.join(", ")}`);
+        try {
+          drawDiagram(b.diagram ?? "", ids);
+        } catch (e) {
+          problems.push(`diagram in "${heading}": ${e instanceof Error ? e.message : String(e)}`);
+          continue;
+        }
+        if (!ids.some(named)) problems.push(`the section "${heading}" has a ${b.diagram} diagram but names none of the products it compares`);
+      }
+    }
+    add("images", "Images", shown.length ? shown.join("; ") : "none", `0 to ${CONFIG.images.maxPerPage}; each exists, is under ${Math.round(CONFIG.images.maxBytes / 1024)} KB, has alt text and dimensions, and shows a product its section discusses`, problems);
   }
 
   // Sameness
