@@ -30,7 +30,7 @@ import {
   getTopProducts,
   getRecentEvents,
 } from "./db";
-import { SEO_PAGES, HOME_UPDATED, findSeoPage, renderSeoPage } from "./src/seo/registry";
+import { SEO_PAGES, HOME_UPDATED, findRedirect, findSeoPage, renderSeoPage } from "./src/seo/registry";
 import { renderNotFound } from "./src/seo/layout";
 import { renderSitemap } from "./src/seo/sitemap";
 import { renderLlmsTxt } from "./src/seo/llms";
@@ -814,6 +814,12 @@ app.get("*", (req, res, next) => {
   if (!req.path.endsWith("/") && findSeoPage(req.path + "/")) {
     const query = req.originalUrl.slice(req.path.length);
     res.redirect(301, req.path + "/" + query);
+    return;
+  }
+  // A page that was merged into another one: send its old address to the new page.
+  const movedTo = findRedirect(req.path) ?? findRedirect(req.path + "/");
+  if (movedTo) {
+    res.redirect(301, movedTo + req.originalUrl.slice(req.path.length));
     return;
   }
   next();

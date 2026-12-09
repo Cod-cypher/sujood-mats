@@ -13,7 +13,8 @@ import type { SeoPage } from "./types";
 
 const link = (p: SeoPage, label = p.cardTitle) => `- [${label}](${absoluteUrl(p.path)}): ${p.description}`;
 
-export function renderLlmsTxt(pages: SeoPage[]): string {
+export function renderLlmsTxt(all: SeoPage[]): string {
+  const pages = all.filter((p) => !p.noindex);
   const products = pages.filter((p) => p.schema === "product");
   const guides = pages.filter((p) => p.schema === "article");
   const hubs = pages.filter((p) => p.schema === "collection");

@@ -11,6 +11,22 @@
     "closestPages": 3,
     "runs": 3
   },
+  "review": {
+    "everyDays": 7,
+    "maxProposalsPerRun": 2,
+    "oldAfterDays": 90,
+    "lowImpressions": 5,
+    "refreshPositionMin": 8,
+    "refreshPositionMax": 20,
+    "refreshMinImpressions": 10,
+    "lowCtr": 0.01,
+    "lowCtrMinImpressions": 100,
+    "lowCtrMaxPosition": 10,
+    "sameQueryMinImpressions": 10,
+    "mergeSimilarity": 0.4,
+    "unindexedAfterDays": 30,
+    "pauseMinAgeDays": 21
+  },
   "refresh": {
     "weeklyCap": 1,
     "cooldownDays": 90,

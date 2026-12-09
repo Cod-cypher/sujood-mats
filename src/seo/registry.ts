@@ -7,7 +7,7 @@
 // is routed by server.ts, listed on /guides/ and included in /sitemap.xml.
 
 import { esc } from "./escape";
-import { GENERATED_CONTENT } from "./generated/index";
+import { GENERATED_CONTENT, REDIRECTS } from "./generated/index";
 import { generatedPath, toSeoPage, withInboundLinks, type InboundLink } from "./generatedPage";
 import { renderPage } from "./layout";
 import { PRODUCT_PAGES } from "./products";
@@ -161,6 +161,12 @@ export const SEO_PAGES: SeoPage[] = [
 const byPath = new Map(SEO_PAGES.map((p) => [p.path, p]));
 
 export const findSeoPage = (path: string) => byPath.get(path);
+
+// Addresses of pages that were merged into another page (src/seo/redirects.json). A
+// redirect is followed only while its target exists and its own address is free.
+const redirects = new Map(REDIRECTS.filter((r) => byPath.has(r.to) && !byPath.has(r.from)).map((r) => [r.from, r.to]));
+/** Where a retired address now leads, if anywhere. */
+export const findRedirect = (path: string) => redirects.get(path);
 
 // Pages are static between deploys, so render each once and reuse the HTML.
 const htmlCache = new Map<string, string>();

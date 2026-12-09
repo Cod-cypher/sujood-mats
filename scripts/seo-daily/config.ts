@@ -21,6 +21,32 @@ export interface Config {
     /** How many times each page is scored. The gate decides on the median of each criterion and of the total. */
     runs: number;
   };
+  review: {
+    /** The performance review runs when the last one is at least this many days old. */
+    everyDays: number;
+    /** At most this many proposal pull requests are opened by one review. */
+    maxProposalsPerRun: number;
+    /** A page older than this with almost no impressions is proposed for merging or noindex. */
+    oldAfterDays: number;
+    /** "Almost no impressions": fewer than this in 90 days. */
+    lowImpressions: number;
+    /** A page whose average position is in this range, with enough impressions, is proposed for a refresh. */
+    refreshPositionMin: number;
+    refreshPositionMax: number;
+    refreshMinImpressions: number;
+    /** "Almost no clicks": a click-through rate under this, with at least lowCtrMinImpressions and a position of lowCtrMaxPosition or better. */
+    lowCtr: number;
+    lowCtrMinImpressions: number;
+    lowCtrMaxPosition: number;
+    /** Two pages each need this many impressions for the same query to count as competing. */
+    sameQueryMinImpressions: number;
+    /** Word overlap at which another page is close enough to merge a dead page into; below it, noindex is proposed. */
+    mergeSimilarity: number;
+    /** A page still not indexed after this many days counts towards pausing generation. */
+    unindexedAfterDays: number;
+    /** A page younger than this is not counted as "has no impressions" for the pause rule. */
+    pauseMinAgeDays: number;
+  };
   refresh: {
     /** At most this many refresh proposals are opened in any 7 days. Separate from the cap on new pages. */
     weeklyCap: number;

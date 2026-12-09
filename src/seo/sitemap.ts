@@ -16,7 +16,7 @@ const PRIORITY: Record<SeoPage["schema"], string> = {
 export function renderSitemap(pages: SeoPage[], homeUpdated: string): string {
   const entries = [
     { loc: absoluteUrl("/"), lastmod: homeUpdated, changefreq: "weekly", priority: "1.0" },
-    ...pages.map((p) => ({
+    ...pages.filter((p) => !p.noindex).map((p) => ({
       loc: absoluteUrl(p.path),
       lastmod: p.updated,
       changefreq: "monthly",
