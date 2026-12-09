@@ -15,7 +15,8 @@ import type { SeoPage } from "../../../src/seo/types";
 import { knownPages } from "../context";
 import { declinedFrom, mergeDeclined, type ClosedPullRequest } from "../declined";
 import { CRITERIA, type Evaluation } from "../evaluate";
-import { buildRefreshReport, refreshCandidates } from "../refresh";
+import { CONFIG } from "../config";
+import { buildRefreshReport, refreshCandidates, withClosedRefreshes } from "../refresh";
 import { EXCLUSIONS, applyRejections, excludedBy, type BacklogItem } from "../topics";
 import { runChecks } from "../validate";
 import { goodPage, testContext } from "./fixtures";
@@ -243,10 +244,33 @@ test("a rejected topic is never a candidate again, whatever the search data says
   assert.match(out[0].reason!, /pull request #11 was closed/);
 });
 
-test("a page whose refresh the reviewer closed is never proposed for a refresh again", () => {
+// A closed refresh is not a permanent rejection: it counts like a completed refresh, and
+// the page is left alone for refresh.cooldownDays from the day it was closed.
+const closedRefresh = [{ path: "/wool-prayer-mats/", date: "2026-12-05", pr: 21 }];
+const duePaths = (now: string) => {
   const recorded = [{ path: "/wool-prayer-mats/", reason: "weak" }, { path: "/travel-prayer-mats/", reason: "weak" }];
   const eligible = new Set(["/wool-prayer-mats/", "/travel-prayer-mats/"]);
-  const far = new Date("2030-01-01T00:00:00Z");
-  const paths = refreshCandidates([], recorded, [], eligible, far, new Set(["/wool-prayer-mats/"])).map((c) => c.path);
-  assert.deepEqual(paths, ["/travel-prayer-mats/"]);
+  return refreshCandidates([], recorded, withClosedRefreshes([], closedRefresh), eligible, new Date(now)).map((c) => c.path);
+};
+
+test("a page whose refresh the reviewer closed is not proposed again for 90 days", () => {
+  assert.equal(CONFIG.refresh.cooldownDays, 90);
+  // Closed on 5 December; 89 days later is 4 March.
+  assert.deepEqual(duePaths("2026-12-06T06:00:00Z"), ["/travel-prayer-mats/"]);
+  assert.deepEqual(duePaths("2027-03-04T06:00:00Z"), ["/travel-prayer-mats/"]);
+});
+
+test("after 90 days a page whose refresh was closed is due again: it is not blocked for good", () => {
+  assert.deepEqual(duePaths("2027-03-05T06:00:00Z").sort(), ["/travel-prayer-mats/", "/wool-prayer-mats/"]);
+});
+
+test("a closed refresh is recorded with the pull request it came from", () => {
+  assert.deepEqual(withClosedRefreshes([], closedRefresh), [{ path: "/wool-prayer-mats/", date: "2026-12-05", outcome: "opened", note: "pull request #21 was closed by the reviewer" }]);
+});
+
+test("a closed new-page topic, by contrast, stays rejected however much time passes", () => {
+  const item: BacklogItem = { targetQuery: "prayer mat size in mosque", supportingQueries: [], source: "autocomplete", evidence: { seeds: ["a", "b"] }, status: "candidate" };
+  const rejected = declinedFrom(CLOSED).topics.map((t) => ({ targetQuery: t.targetQuery, reason: `closed #${t.pr}` }));
+  // Rejection has no date in it at all: there is nothing for time to undo.
+  assert.equal(applyRejections([item], rejected)[0].status, "rejected");
 });

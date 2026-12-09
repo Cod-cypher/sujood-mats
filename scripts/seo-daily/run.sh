@@ -102,8 +102,9 @@ NEW_DATES="$(opened_dates "$NEW_LABEL" "$OLD_LABEL")"
 OPEN_REFRESH="$(open_titles "$REFRESH_LABEL")"
 REFRESH_DATES="$(opened_dates "$REFRESH_LABEL")"
 
-# A pull request the reviewer closed without merging is a rejection: the topic is never
-# written again and the page is never proposed for a refresh again.
+# A pull request the reviewer closed without merging is a rejection. A closed new page:
+# the topic is never written again. A closed refresh: the page is left alone for the
+# refresh cooldown, as if it had been refreshed.
 if gh pr list --state closed --limit 200 --json number,title,body,mergedAt,closedAt,labels > "$OUT/closed.json"; then
   npm run --silent seo:declined -- "$OUT/closed.json" || log "closed pull requests could not be recorded"
 else

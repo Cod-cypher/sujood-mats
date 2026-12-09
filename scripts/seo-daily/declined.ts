@@ -1,7 +1,9 @@
 // A pull request the reviewer closed without merging is a rejection. This records each
-// one, so the topic is never written again and the page is never proposed for a refresh
-// again. The record is kept on the state branch (declined.json); remove an entry by hand
-// to allow a retry.
+// one on the state branch (declined.json). What follows from it differs by kind:
+//   - a closed new page: its topic is rejected for good and never written again;
+//   - a closed refresh: the page is left alone for refresh.cooldownDays from the day it
+//     was closed, like a completed refresh, and is then due again.
+// Remove an entry by hand to allow a retry sooner.
 //
 //   npm run seo:declined -- <file>
 //

@@ -94,9 +94,7 @@ export function refreshCandidates(
   recorded: RecordedCandidate[],
   log: RefreshLogEntry[],
   eligible: Set<string>,
-  now = new Date(),
-  /** Pages whose refresh the reviewer rejected by closing its pull request: never proposed again. */
-  declined: Set<string> = new Set()
+  now = new Date()
 ): RefreshCandidate[] {
   const byPath = new Map<string, RefreshCandidate>();
   const get = (p: string) => byPath.get(p) ?? byPath.set(p, { path: p, queries: [], impressions: 0, findings: [] }).get(p)!;
@@ -128,9 +126,18 @@ export function refreshCandidates(
     );
 
   return [...byPath.values()]
-    .filter((c) => eligible.has(c.path) && !declined.has(c.path) && blockedUntil(c.path) <= now.getTime())
+    .filter((c) => eligible.has(c.path) && blockedUntil(c.path) <= now.getTime())
     .map((c) => ({ ...c, queries: [...c.queries].sort((a, b) => b.impressions - a.impressions) }))
     .sort((a, b) => b.impressions - a.impressions);
+}
+
+/**
+ * A refresh pull request the reviewer closed counts like a completed refresh: the page
+ * is left alone for the same cooldown, measured from the day it was closed, and is then
+ * due again. (A closed new-page topic, by contrast, is rejected for good.)
+ */
+export function withClosedRefreshes(log: RefreshLogEntry[], closed: { path: string; date: string; pr: number }[]): RefreshLogEntry[] {
+  return [...log, ...closed.map((c): RefreshLogEntry => ({ path: c.path, date: c.date, outcome: "opened", note: `pull request #${c.pr} was closed by the reviewer` }))];
 }
 
 /** True when another refresh may be opened: fewer than the cap in the last 7 days. */
@@ -342,7 +349,7 @@ async function main() {
   const eligible = new Set(SEO_PAGES.filter((p) => p.schema === "article").map((p) => p.path));
   const logFile = stateFile("refreshed.json");
   const log = loadJson<RefreshLogEntry[]>(logFile, []);
-  const all = refreshCandidates(loadBacklog(stateFile("backlog.json")), [...loadJson<RecordedCandidate[]>(path.join(HERE, "refresh-candidates.json"), []), ...loadJson<RecordedCandidate[]>(stateFile("review-candidates.json"), [])], log, eligible, new Date(), new Set(loadDeclined().refreshes.map((r) => r.path)));
+  const all = refreshCandidates(loadBacklog(stateFile("backlog.json")), [...loadJson<RecordedCandidate[]>(path.join(HERE, "refresh-candidates.json"), []), ...loadJson<RecordedCandidate[]>(stateFile("review-candidates.json"), [])], withClosedRefreshes(log, loadDeclined().refreshes), eligible);
   // A page with an open refresh pull request is not proposed again.
   const waiting = (process.env.SEO_OPEN_REFRESH_TITLES || "").toLowerCase();
   const available = all.filter((c) => !waiting.includes(findSeoPage(c.path)!.h1.toLowerCase()));

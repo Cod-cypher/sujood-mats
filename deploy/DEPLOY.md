@@ -317,10 +317,11 @@ PATH=/usr/local/bin:/usr/bin:/bin
 ### Day to day
 
 - **Review a pull request:** read the report in its description, then merge or close.
-  Closing is a rejection and it is permanent: a closed new-page topic is never written
-  again, and a page whose refresh you closed is never proposed for a refresh again. The
-  record is `declined.json` on the `seo-state` branch; delete an entry there to allow a
-  retry.
+  Closing is a rejection. A closed new-page topic is rejected for good and never written
+  again. A closed refresh counts like a completed one: that page is not proposed again
+  for 90 days from the day you closed it (`refresh.cooldownDays`), then it is due again.
+  The record is `declined.json` on the `seo-state` branch; delete an entry there to
+  allow a retry sooner.
 - **Pause:** if the performance review opens an issue labelled `seo-paused`, nothing is
   written until you close it.
 - **Remove a generated page:** delete its JSON file. For a refreshed page this brings
