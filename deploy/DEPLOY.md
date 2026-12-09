@@ -243,79 +243,160 @@ pm2 restart sujood
 
 ---
 
-## Daily SEO page (optional)
+## SEO page pipeline (optional)
 
-Once a day the server asks Claude to write one new guide page and opens a pull request
-for it on GitHub. You read it and merge it; within 15 minutes the server deploys it. The
-sitemap, `/llms.txt` and the `/guides/` page pick the new page up by themselves.
+Once a day the server checks whether a page should be written or improved, and opens a
+pull request when one should. You read it and merge it; within 15 minutes the server
+deploys it. Nothing reaches the site without your merge.
 
-Two scripts do this:
+It is a daily check, not a daily page. Each run may do up to three things:
 
-- `scripts/seo-daily/run.sh` writes the page and opens the pull request. It works in its
-  own clone of the repo, `/opt/sujood-seo-bot`, so it never touches the live checkout.
-- `deploy/auto-deploy.sh` deploys the live checkout whenever `main` on GitHub has moved.
-  **This applies to every push to `main`, not only merged pages.**
+1. **A new page** ("New page: …", label `new-page`): when a topic from the backlog has
+   enough demand and no existing page already answers it. At most 3 in any 7 days.
+2. **A refresh of an existing page** ("Refresh: …", label `refresh`): the guide with the
+   most search demand it is not meeting. At most 1 in any 7 days; not the same page
+   again for 90 days.
+3. **A performance review** (weekly; "Proposal: …", label `proposal`): reads each
+   generated page's Search Console numbers and proposes a merge, a noindex or a new
+   title where the numbers call for it.
+
+The stages of a new page: topic selection, writing, structural checks, quality
+evaluator, pull request.
 
 ### One-time setup
 
 ```bash
 # 1. GitHub CLI, logged in with a fine-grained token for this repo only
-#    (Contents: read and write, Pull requests: read and write).
+#    (Contents: read and write, Pull requests: read and write, Issues: read and write).
 sudo apt install -y gh
 gh auth login            # paste the token when asked
 gh auth setup-git        # lets git push with the same token
 
-# 2. A second clone, used only by the generator.
+# 2. A second clone, used only by the pipeline.
 git clone https://github.com/Cod-cypher/sujood-mats.git /opt/sujood-seo-bot
 cd /opt/sujood-seo-bot && npm ci
 
-# 3. The Claude API key. Only the generator reads it.
+# 3. The Claude API key. Only the pipeline reads it.
 echo 'ANTHROPIC_API_KEY="sk-ant-..."' > /opt/sujood-seo-bot/.env
 chmod 600 /opt/sujood-seo-bot/.env
 
-# 4. Try it once by hand. It should print the URL of a new pull request.
+# 4. The Google service account key for Search Console, as gsc-key.json (mode 600).
+#    Add the account's email in Search Console under Settings > Users and permissions
+#    with "Restricted" access.
+
+# 5. Try it once by hand.
 bash /opt/sujood-seo-bot/scripts/seo-daily/run.sh
 ```
 
 Then add both jobs with `crontab -e`. Cron has a minimal `PATH`, so set it to wherever
-`node`, `npm`, `pm2` and `gh` live (`dirname $(which node)` shows the folder):
+`node`, `npm`, `pm2` and `gh` live:
 
 ```cron
 PATH=/usr/local/bin:/usr/bin:/bin
-# A new page every day at 06:00 UTC.
 0 6 * * *    bash /opt/sujood-seo-bot/scripts/seo-daily/run.sh >> /var/log/sujood-seo-daily.log 2>&1
-# Deploy when main has changed.
 */15 * * * * bash /opt/sujood-mats/deploy/auto-deploy.sh >> /var/log/sujood-auto-deploy.log 2>&1
 ```
 
-### Choosing topics from search data
+`deploy/auto-deploy.sh` deploys the live checkout whenever `main` on GitHub has moved.
+**This applies to every push to `main`, not only merged pages.**
 
-Once a week the daily job also collects search data and gives it to Claude when it picks
-the topic. Each pull request says which data supported the topic. Three sources:
+### Where things are
 
-- **Google Search Console:** searches the site already appears for. Needs a Google
-  service account key at `/opt/sujood-seo-bot/gsc-key.json` (mode 600), and that
-  account's email added in Search Console under Settings > Users and permissions with
-  "Restricted" access.
-- **Competitor sitemaps:** the sites listed in `scripts/seo-daily/competitors.json`. Edit
-  that file to add or remove one.
-- **Google autocomplete:** what people type after a few seed phrases.
-
-A source that cannot be read is skipped; the page is still written. To refresh by hand
-and see what each source returned: `npm run seo:research -- --force`.
+| What | Where |
+|---|---|
+| Every threshold | `scripts/seo-daily/config.json` |
+| Banned phrases | `scripts/seo-daily/banned-claims.json` |
+| Competitor sites | `scripts/seo-daily/competitors.json` |
+| Optional topics of your own, one per line | `seo/manual-topics.txt` |
+| Pages marked for a refresh by hand | `scripts/seo-daily/refresh-candidates.json` |
+| A generated or refreshed page | `src/seo/generated/<slug>.json` |
+| Addresses of merged pages | `src/seo/redirects.json` |
+| Backlog, rejected topics, refresh log, review reports | the `seo-state` branch on GitHub |
+| Run log on the server | `/var/log/sujood-seo-daily.log` |
 
 ### Day to day
 
-- **Review:** open the pull request, read the page, merge or close it. Closing rejects
-  the page; its topic may be chosen again another day.
-- **Pile-up guard:** when 7 pages are waiting for review, the job stops writing until
-  you merge or close some (`SEO_MAX_OPEN_PRS`).
-- **Edit or remove a page:** each page is one file, `src/seo/generated/<slug>.json`.
-- **Write one about a topic you choose:** `npm run seo:generate -- --topic "..."`, or
-  add `--dry-run` to only print it.
-- **Model:** set `SEO_MODEL` in `.env` (default `claude-opus-5-5`).
-- **Something went wrong:** read the two log files above. A failed deploy leaves the
-  site on its previous build and is not retried until a newer commit arrives.
+- **Review a pull request:** read the report in its description, then merge or close.
+  Closing rejects it; the topic is not proposed again.
+- **Pause:** if the performance review opens an issue labelled `seo-paused`, nothing is
+  written until you close it.
+- **Remove a generated page:** delete its JSON file. For a refreshed page this brings
+  the earlier hand-written version back.
+- **Commands** (run in the pipeline's clone): `npm run seo:topics -- --dry-run` shows the
+  backlog; `npm run seo:generate -- --dry-run` writes a page without saving it;
+  `npm run seo:refresh -- --dry-run --page /path/` tries a refresh;
+  `npm run seo:review -- --dry-run` shows the performance review;
+  `npm run seo:score -- /path/` scores a live page; `npm run seo:calibrate` re-tests the
+  quality gate; `npm test` runs the tests.
+
+### The rules the pipeline follows
+
+**Enforced by code.** A page that fails is rewritten once or not published.
+
+*Topic*
+- Comes from Search Console queries with no dedicated page (at least 5 impressions in 90
+  days), then autocomplete suggestions (from at least 2 seed phrases), then competitor
+  topics; an entry in `seo/manual-topics.txt` goes first.
+- Excluded from every source: commercial queries, requests for a religious ruling,
+  medical questions, anything not about Muslim prayer mats.
+- A query one of our URLs already ranks in the top 7 for is covered; a query whose
+  dedicated page ranks lower becomes a refresh candidate, not a new page.
+- Rejected when an existing page already answers the same question (intent similarity
+  of 70 or more out of 100; judged three times when the first score is within 15 points).
+
+*Structure*
+- Title 30 to 60 characters; meta description 120 to 160; both unique across the site.
+- 350 to 1,600 words in at least 2 sections; 0 to 5 FAQs in plain text.
+- At least 2 internal links, all to real pages; 2 to 5 related pages.
+- At most 2 link sentences added to older pages, one per page, each in a real section.
+- Headings must not nearly repeat those of the last 10 generated pages.
+
+*Facts*
+- Prices are placeholders filled from the catalogue at build time; an amount typed into
+  the text must match the product named in the same paragraph.
+- Every product link, price and photograph must belong to a listed catalogue ID.
+- Banned phrases: reviews and ratings, certifications, discounts, delivery and shipping
+  promises, unless the catalogue states them; medical claims and religious rulings always.
+- Images: at most 3; a product photograph only in a section that discusses that product;
+  diagrams only the two drawn by code from catalogue numbers.
+
+*Quality gate* (a second model, with fresh context, scores the page three times; the
+median decides)
+- Total at least 80 of 100; Accuracy at least 16 of 20; Product accuracy at least 12 of
+  15; Originality at least 8 of 15; Relevance at least 6 of 10; no invented fact.
+- A refresh must also score at least as high as the page it replaces.
+
+*Re-checked on published pages* on every pull request and before every run: prices,
+catalogue IDs, banned claims, internal links and related pages.
+
+**Asked of the writer, and judged by the evaluator, but not measured by a check**
+- Answer the question in the first lines; length follows the question.
+- Plain sentences, no filler; FAQs only for real follow-up questions.
+- Each link belongs to the sentence it sits in.
+- No testimony about what customers or parents say; no unsupported statistics.
+- No medical promises; no religious rulings (say that views differ and to ask a scholar).
+- Mention our own mats only where they fit the topic.
+- No image unless it helps.
+
+**Done by the page template for every page**
+- Canonical URL, robots tag, Open Graph and Twitter tags.
+- Structured data: Organization, breadcrumbs, Article, and FAQPage only when there are FAQs.
+- One `h1`; sections as `h2`; text escaped, so nothing the model writes reaches a page as HTML.
+- Entry in `/sitemap.xml` and `/llms.txt` (not for a noindex page); a card on `/guides/`.
+- Responsive, lazy-loaded product photographs with set dimensions and catalogue alt text.
+
+**Not done**
+- No search volume numbers: Keyword Planner is not connected. Search Console gives
+  impressions for queries the site already appears for; autocomplete and competitor
+  topics show that something is searched, not how much.
+- No "People Also Ask" data.
+- No fact-checking against outside sources: the evaluator lists unsupported claims and
+  statements about religious practice or health for you to read.
+- No images other than catalogue photographs and the two diagrams.
+- No automatic change to a published page: every edit, merge, noindex or deletion is a
+  pull request for you to merge.
+- Hand-written pages are reviewed for performance only through the backlog's update
+  candidates; the weekly review reads generated pages.
 
 ---
 
