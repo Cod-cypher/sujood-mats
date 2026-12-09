@@ -35,8 +35,9 @@ import { SITE_URL } from "../../src/seo/site";
 import type { SeoPage } from "../../src/seo/types";
 import { CONFIG } from "./config";
 import { buildContext } from "./context";
-import { CRITERIA, EVAL_MODEL, articleText, evaluateRuns, feedbackFor, gate, structuredText, type Evaluation } from "./evaluate";
+import { CRITERIA, EVAL_MODEL, articleText, evaluateRuns, feedbackFor, gate, type Evaluation } from "./evaluate";
 import { ask, sitePrompt } from "./generate";
+import { pageParts } from "./pageParts";
 import { stateFile } from "./state";
 import { loadBacklog, type BacklogItem } from "./topics";
 import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
@@ -137,21 +138,7 @@ export interface SectionChange {
   after?: string;
 }
 
-/** A page's parts as the reader sees them: intro, each section, and the FAQs. */
-export function pageParts(page: SeoPage): { heading: string; text: string }[] {
-  const body = structuredText(page.bodyHtml);
-  const sections = body
-    .split(/^## /m)
-    .slice(1)
-    .map((s) => ({ heading: s.slice(0, s.indexOf("\n") < 0 ? s.length : s.indexOf("\n")).trim(), text: s.slice(s.indexOf("\n") < 0 ? s.length : s.indexOf("\n")).trim() }));
-  const before = body.split(/^## /m)[0].trim();
-  return [
-    { heading: "Title and description", text: `Title: ${page.title}\nDescription: ${page.description}` },
-    { heading: "Heading and intro", text: [`# ${page.h1}`, page.lede, before].filter(Boolean).join("\n\n") },
-    ...sections,
-    ...(page.faqs.length ? [{ heading: "Frequently asked questions", text: page.faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n") }] : []),
-  ];
-}
+export { pageParts };
 
 /** Section by section: what stayed, changed, was added or was removed. In the new page's order, removed sections last. */
 export function compareSections(before: SeoPage, after: SeoPage): SectionChange[] {

@@ -64,7 +64,7 @@
       "medical claims",
       "religious rulings"
     ],
-    "inboundLinksMax": 3,
+    "inboundLinksMax": 2,
     "inboundPerPageMax": 4,
     "inboundSentenceMin": 30,
     "inboundSentenceMax": 300,
