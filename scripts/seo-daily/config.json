@@ -11,6 +11,11 @@
     "closestPages": 3,
     "runs": 3
   },
+  "refresh": {
+    "weeklyCap": 1,
+    "cooldownDays": 90,
+    "retryAfterDays": 14
+  },
   "topics": {
     "weeklyCap": 3,
     "minImpressions": 5,
