@@ -315,13 +315,16 @@ export function logRejected(entry: Rejected): void {
   writeFileSync(rejectedFile(), JSON.stringify(entry) + "\n", { flag: "a" });
 }
 
-export function rejectedTitles(): string[] {
+/** Every page that failed the quality gate twice. */
+export function rejectedPages(): Rejected[] {
   if (!existsSync(rejectedFile())) return [];
   return readFileSync(rejectedFile(), "utf8")
     .split("\n")
     .filter(Boolean)
-    .map((line) => (JSON.parse(line) as Rejected).title);
+    .map((line) => JSON.parse(line) as Rejected);
 }
+
+export const rejectedTitles = () => rejectedPages().map((r) => r.title);
 
 async function main() {
   if (!process.argv.includes("--force") && loadEvidence() && Date.now() - statSync(EVIDENCE_FILE).mtimeMs < 7 * DAY) {

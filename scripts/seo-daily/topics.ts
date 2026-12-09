@@ -83,7 +83,14 @@ export interface KnownPage {
 
 // ---- Exclusions ------------------------------------------------------------------------
 
-export const EXCLUSIONS = ["commercial query", "request for a religious ruling", "medical question", "not about Muslim prayer mats"] as const;
+export const EXCLUSIONS = [
+  "commercial query",
+  "request for a religious ruling",
+  "medical question",
+  "mosque, institution or space planning",
+  "depends on figures the shop does not have",
+  "not about Muslim prayer mats",
+] as const;
 export type Exclusion = (typeof EXCLUSIONS)[number];
 
 // Cleaning words only. "Can you fold / leave / store a prayer mat" is usually asked about what is proper.
@@ -100,6 +107,13 @@ const COMMERCIAL =
 // Shopping in a named place is a commercial search, wherever the place comes in the query.
 const PLACE =
   /\b(pakistan|india|uk|usa|canada|australia|uae|dubai|saudi|makkah|mecca|madinah|medina|riyadh|jeddah|qatar|kuwait|turkey|malaysia|indonesia|bangladesh|nigeria|south africa|lahore|karachi|islamabad|london|birmingham|toronto|new york|chicago|houston|sydney|melbourne)\b/;
+// Mosques, institutions and the planning of prayer spaces: who fits where, how rooms are
+// laid out, what a building needs. The shop sells personal mats and knows none of this.
+const INSTITUTION =
+  /\b(mosques?|masjids?|masajid|prayer halls?|prayer rooms?|musall?a (room|hall)|imams?|congregation(al)?|jama'?ah?|jamaat|worshippers?|capacity|how many (people|worshippers|muslims)|per person|row (spacing|depth|width|length)|rows|saff|floor plans?|layouts?|architects?|architecture|square (feet|foot|metres|meters)|sq\.? ?(ft|m)|schools?|universit(y|ies)|campus|hospitals?|airports?|hotels?|prisons?|workplaces?|community cent(er|re)s?|wall[- ]to[- ]wall|carpet tiles?)\b/;
+// Topics whose answer is mostly numbers, standards, dates or statistics from outside the shop.
+const OUTSIDE_FIGURES =
+  /\b(statistics?|percent(age)?|market (size|share)|sales figures?|industry|how many (are )?(sold|made|produced)|average (price|cost)|history of|origins? of|when (was|were|did)|who invented|invented|oldest|first ever|world record|largest|biggest in the world|regulations?|building codes?|standards? (for|of) (a )?(mosque|building)|laws?|legal)\b/;
 const OTHER_MEANING = /\b(christian|christianity|bible|jesus|catholic|church|matthew|rosary|yoga|buddhist|hindu|jewish|tallit|praying mantis|mantis|kneeler|pew)\b/;
 const ABOUT_MATS = /prayer (mat|rug|carpet|corner|space|room|area)|praying (mat|rug)|janamaz|jai ?namaz|sajjad|sajad|sejad|musall?a/;
 
@@ -115,6 +129,8 @@ export function excludedBy(query: string, ownNames: string[] = []): Exclusion | 
   // "can you wash a prayer mat" asks how to care for it; "can you leave a prayer mat open" asks what is allowed.
   if (PERMISSION.test(q) && !CARE.test(q)) return "request for a religious ruling";
   if (MEDICAL.test(q)) return "medical question";
+  if (INSTITUTION.test(q)) return "mosque, institution or space planning";
+  if (OUTSIDE_FIGURES.test(q)) return "depends on figures the shop does not have";
   if (COMMERCIAL.test(q) || PLACE.test(q)) return "commercial query";
   if (ownNames.some((n) => q.includes(n.toLowerCase()))) return "commercial query";
   return undefined;
@@ -272,7 +288,7 @@ const ClassificationSchema = z.object({
   items: z.array(
     z.object({
       query: z.string().describe("The query exactly as given"),
-      intent: z.enum(["informational", "commercial", "ruling", "medical", "off-topic"]),
+      intent: z.enum(["informational", "commercial", "ruling", "medical", "institutional", "outside-figures", "off-topic"]),
       sameAs: z.string().describe("If this query asks the same question as another query in the list that is a better title for the topic, that other query exactly as given; otherwise an empty string"),
       angle: z.string().describe("For an informational query: one sentence on what a page answering it would cover. Otherwise an empty string"),
     })
@@ -286,6 +302,8 @@ For each query choose one intent:
 - commercial: a person wants to buy, compare prices, find a shop or find a specific product. These belong to the shop's product pages, not to a guide.
 - ruling: the answer depends on a religious ruling or on what is religiously proper: whether something is allowed, required, valid, respectful or sinful. This includes questions phrased practically whose real concern is religious, such as whether a mat may be left unfolded or on the floor, or whether one may pray without one. The shop is not a religious authority and does not write these.
 - medical: the answer is medical advice about a condition, injury or treatment. A query about which mat is comfortable for sore knees is informational, not medical.
+- institutional: about mosques, prayer halls or prayer rooms, institutions (schools, offices, hospitals, airports), or the planning of a prayer space: sizes of rows, capacity, layout, how many people fit, fitting out a room. The shop sells mats for one person to pray on at home or while travelling and has no knowledge of these. Choosing or using a personal mat is informational, including using one's own mat in a mosque or at work.
+- outside-figures: an informational question whose honest answer consists mainly of numbers, measurements, standards, dates or statistics that a prayer-mat shop does not have and could not check: market data, history and dates, records, regulations, or typical dimensions of things the shop does not sell. A question the shop's own product facts and ordinary practical knowledge can answer is informational.
 - off-topic: not about Muslim prayer mats.
 
 When two queries in the list ask the same question, mark the weaker one as sameAs the stronger, so they become one topic. Only do this for the same question, not for related questions.`;
@@ -309,6 +327,8 @@ const INTENT_EXCLUSION: Record<string, Exclusion> = {
   commercial: "commercial query",
   ruling: "request for a religious ruling",
   medical: "medical question",
+  institutional: "mosque, institution or space planning",
+  "outside-figures": "depends on figures the shop does not have",
   "off-topic": "not about Muslim prayer mats",
 };
 
@@ -427,19 +447,24 @@ export interface BuildInput {
   manual: string[];
   pages: KnownPage[];
   ownNames: string[];
-  /** Topics rejected by the quality gate; never tried again. */
-  rejected: string[];
+  /**
+   * Topics that are never tried again, by target query, with the reason: the quality
+   * gate failed them twice, or the reviewer closed their pull request.
+   */
+  rejected: { targetQuery: string; reason: string }[];
+}
+
+/** Mark every item whose topic was rejected, whatever status the rules gave it. */
+export function applyRejections(items: BacklogItem[], rejected: BuildInput["rejected"]): BacklogItem[] {
+  return items.map((item) => {
+    const hit = rejected.find((r) => key(r.targetQuery) === key(item.targetQuery) || item.supportingQueries.some((q) => key(q) === key(r.targetQuery)));
+    return hit ? { ...item, status: "rejected", reason: hit.reason } : item;
+  });
 }
 
 /** Build the whole backlog. Pass no client to skip the model's classification. */
 export async function buildBacklog(input: BuildInput, client?: Anthropic): Promise<BacklogItem[]> {
-  let items = applyRules(collect(input.evidence, input.manual), input.pages, input.ownNames);
-  for (const item of items) {
-    if (item.status === "candidate" && input.rejected.some((r) => key(r) === key(item.targetQuery))) {
-      item.status = "rejected";
-      item.reason = "failed the quality gate twice";
-    }
-  }
+  let items = applyRejections(applyRules(collect(input.evidence, input.manual), input.pages, input.ownNames), input.rejected);
   if (client) {
     const toClassify = ranked(items).slice(0, CONFIG.topics.classifyLimit);
     if (toClassify.length) items = applyClassification(items, await classify(client, toClassify.map((i) => i.targetQuery)));

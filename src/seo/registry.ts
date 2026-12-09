@@ -84,13 +84,26 @@ const refreshed = new Map(GENERATED_CONTENT.filter((c) => handWrittenPaths.has(g
 export const isRefreshed = (path: string) => refreshed.has(path);
 
 const SHOP_PAGES: SeoPage[] = WRITTEN_SHOP_PAGES.map(linked);
-const WRITTEN_GUIDES: SeoPage[] = HAND_WRITTEN_GUIDES.map((p) => (refreshed.has(p.path) ? toSeoPage(refreshed.get(p.path)!, isLinkablePath) : p)).map(linked);
+const WRITTEN_GUIDES: SeoPage[] = HAND_WRITTEN_GUIDES.map((p) => (refreshed.has(p.path) ? toSeoPage(refreshed.get(p.path)!, isLinkablePath, p.bodyHtml) : p)).map(linked);
 const GENERATED_PAGES: SeoPage[] = GENERATED_CONTENT.filter((c) => !refreshed.has(generatedPath(c.slug))).map((c) => linked(toSeoPage(c, isLinkablePath)));
 /** The version of a guide that is live now: the refreshed one if there is one. */
 const live = (p: SeoPage) => WRITTEN_GUIDES.find((g) => g.path === p.path) ?? p;
 
-/** Pages that may be given a sentence linking to a new generated page. */
-export const LINK_SOURCE_PAGES: SeoPage[] = [...WRITTEN_GUIDES, ...SHOP_PAGES, ...GENERATED_PAGES];
+// Pages whose job is to sell: the shop pages, the product pages, and the guides listed
+// here that are really category pages. They link to products, not out to guides.
+const COMMERCIAL_GUIDES = new Set(["/prayer-rugs/"]);
+const commercial = new Set(["/", ...COMMERCIAL_GUIDES, ...WRITTEN_SHOP_PAGES.map((p) => p.path), ...PRODUCT_PAGES.map((p) => p.path)]);
+/** True for a page whose job is to sell rather than to explain. */
+export const isCommercialPage = (path: string) => commercial.has(path);
+
+/**
+ * Pages that may be given a sentence linking to a new generated page: guides only.
+ * A commercial page is never given a link out to a guide.
+ */
+export const LINK_SOURCE_PAGES: SeoPage[] = [...WRITTEN_GUIDES, ...GENERATED_PAGES].filter((p) => !isCommercialPage(p.path));
+
+/** The hand-written version of a guide, whether or not a refreshed version is being served in its place. */
+export const handWrittenGuide = (path: string) => HAND_WRITTEN_GUIDES.find((p) => p.path === path);
 
 const GUIDES: SeoPage[] = [...WRITTEN_GUIDES, ...GENERATED_PAGES];
 
