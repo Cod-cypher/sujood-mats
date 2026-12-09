@@ -11,7 +11,7 @@
 # When neither is due, the run logs why and stops.
 #
 # Runs from cron in a clone of the repo kept only for this job (never the live checkout),
-# because it switches branches. See "Daily SEO page" in deploy/DEPLOY.md.
+# because it switches branches. See "SEO page pipeline" in deploy/DEPLOY.md.
 #
 #   SEO_BOT_DIR        the dedicated clone        (default /opt/sujood-seo-bot)
 #   SEO_MAX_OPEN_PRS   stop writing new pages when this many wait for review   (default 7)
@@ -180,8 +180,13 @@ case "$STATUS" in
     done
     if [ -f "$OUT/pause.md" ] && [ -z "$PAUSED" ]; then
       gh label create "$PAUSE_LABEL" --description "Open = the SEO pipeline writes nothing" --color B60205 >/dev/null 2>&1 || true
-      URL="$(gh issue create --title "SEO pipeline paused: the performance review needs a look" --label "$PAUSE_LABEL" --body-file "$OUT/pause.md")"
-      log "review: writing is now paused; see $URL"
+      # Needs a token that may write issues. If it cannot, say so loudly and carry on:
+      # the review report on the state branch still records the reason.
+      if URL="$(gh issue create --title "SEO pipeline paused: the performance review needs a look" --label "$PAUSE_LABEL" --body-file "$OUT/pause.md" 2>&1)"; then
+        log "review: writing is now paused; see $URL"
+      else
+        log "review: A PAUSE WAS CALLED FOR BUT THE ISSUE COULD NOT BE OPENED ($URL). Give the GitHub token 'Issues: read and write'. Writing continues until then."
+      fi
     fi
     npm run --silent seo:state -- push "Pipeline run $TODAY: performance review"
     ;;
