@@ -28,14 +28,15 @@ import { fileURLToPath } from "node:url";
 
 import Anthropic from "@anthropic-ai/sdk";
 
-import { toSeoPage, type GeneratedPageContent } from "../../src/seo/generatedPage";
+import { keptFragments, toSeoPage, type GeneratedPageContent, type KeptFragment } from "../../src/seo/generatedPage";
 import { renderPage } from "../../src/seo/layout";
-import { SEO_PAGES, findSeoPage, isLinkablePath } from "../../src/seo/registry";
+import { SEO_PAGES, findSeoPage, handWrittenGuide, isLinkablePath } from "../../src/seo/registry";
 import { SITE_URL } from "../../src/seo/site";
 import type { SeoPage } from "../../src/seo/types";
 import { CONFIG } from "./config";
 import { buildContext } from "./context";
 import { CRITERIA, EVAL_MODEL, articleText, evaluateRuns, feedbackFor, gate, type Evaluation } from "./evaluate";
+import { loadDeclined } from "./declined";
 import { ask, sitePrompt } from "./generate";
 import { pageParts } from "./pageParts";
 import { stateFile } from "./state";
@@ -88,7 +89,13 @@ export interface RefreshLogEntry {
  * Every page that could be refreshed now, in the order they should be tried:
  * most impressions first, pages with no query evidence last.
  */
-export function refreshCandidates(backlog: BacklogItem[], recorded: RecordedCandidate[], log: RefreshLogEntry[], eligible: Set<string>, now = new Date()): RefreshCandidate[] {
+export function refreshCandidates(
+  backlog: BacklogItem[],
+  recorded: RecordedCandidate[],
+  log: RefreshLogEntry[],
+  eligible: Set<string>,
+  now = new Date()
+): RefreshCandidate[] {
   const byPath = new Map<string, RefreshCandidate>();
   const get = (p: string) => byPath.get(p) ?? byPath.set(p, { path: p, queries: [], impressions: 0, findings: [] }).get(p)!;
 
@@ -122,6 +129,15 @@ export function refreshCandidates(backlog: BacklogItem[], recorded: RecordedCand
     .filter((c) => eligible.has(c.path) && blockedUntil(c.path) <= now.getTime())
     .map((c) => ({ ...c, queries: [...c.queries].sort((a, b) => b.impressions - a.impressions) }))
     .sort((a, b) => b.impressions - a.impressions);
+}
+
+/**
+ * A refresh pull request the reviewer closed counts like a completed refresh: the page
+ * is left alone for the same cooldown, measured from the day it was closed, and is then
+ * due again. (A closed new-page topic, by contrast, is rejected for good.)
+ */
+export function withClosedRefreshes(log: RefreshLogEntry[], closed: { path: string; date: string; pr: number }[]): RefreshLogEntry[] {
+  return [...log, ...closed.map((c): RefreshLogEntry => ({ path: c.path, date: c.date, outcome: "opened", note: `pull request #${c.pr} was closed by the reviewer` }))];
 }
 
 /** True when another refresh may be opened: fewer than the cap in the last 7 days. */
@@ -173,6 +189,10 @@ export interface RefreshReportInput {
   wordsBefore: number;
   wordsAfter: number;
   beforeIsHandWritten: boolean;
+  /** Why the title and meta description changed; undefined when they were kept. */
+  titleReason?: string;
+  /** The galleries, call-outs and buttons carried over unchanged from the hand-written page. */
+  kept: KeptFragment[];
 }
 
 /** The pull request description for a refresh: built from run data, in a fixed layout. */
@@ -190,6 +210,9 @@ export function buildRefreshReport(r: RefreshReportInput): string {
 | Quality before | ${b.total} of 100 (${b.pass ? "pass" : `fail: ${cell(b.failedOn.join("; "))}`}) |
 | Quality after | ${a.total} of 100 (${a.pass ? "pass" : `FAIL: ${cell(a.failedOn.join("; "))}`}) |
 | Length | ${r.wordsBefore} words before, ${r.wordsAfter} after |
+| Title and meta description | ${r.titleReason ? `**changed**; both versions are under "Title and description" in part 3. The writer's reason: ${cell(r.titleReason)}` : "kept as they are"} |
+| Heading, card text | kept as they are |
+| Galleries, call-outs and buttons | ${r.kept.length ? `${r.kept.length} carried over unchanged: ${r.kept.map((k) => `${k.kind} (${cell(k.text.slice(0, 40))}...)`).join("; ")}` : "the current page has none"} |
 
 Merging replaces the page with the refreshed version. Closing this pull request leaves the page as it is. ${
     r.beforeIsHandWritten
@@ -283,8 +306,13 @@ Searches this page should answer better. Search Console shows the site appears f
 ${candidate.queries.map((q) => `- "${q.query}": ${q.impressions} impressions, average position ${q.position}`).join("\n")}
 `;
   }
+  const fragments = handWrittenGuide(before.path) ? keptFragments(handWrittenGuide(before.path)!.bodyHtml) : [];
+  const keepList = fragments.length
+    ? `The current page has these blocks, which must stay exactly as they are: product galleries, boxed call-outs and buttons. You cannot change what is in them. Place each one exactly once, as a block of type "keep" with its keepId, in the section where it belongs. Do not repeat in your own text what a kept block already says.\n${fragments.map((k) => `- ${k.id} (${k.kind}): ${k.text}`).join("\n")}\n`
+    : "";
   const v = gate(beforeRuns);
   prompt += `
+${keepList}
 A reviewer scored the current page ${v.total} of 100. Its findings, which the improved page should fix:
 ${feedbackFor(beforeRuns)
   .slice(1)
@@ -295,6 +323,7 @@ ${feedbackFor(beforeRuns)
   prompt += `
 How to improve it:
 - Keep what is already good and accurate. Change what the findings and the searches call for; do not rewrite for the sake of it.
+- Keep the current title and meta description: return them exactly as they are and leave titleChangeReason empty. Change them only if the searches above show they miss what people look for; then say why in one sentence in titleChangeReason.
 - Keep the slug exactly "${slug}". Keep the same subject: this is still the page about ${before.h1}.
 - Where the page repeats another page on the site, cut the repetition and link to that page instead.
 - Add what a searcher for the queries above would need and the page lacks. Be specific and practical.
@@ -320,7 +349,7 @@ async function main() {
   const eligible = new Set(SEO_PAGES.filter((p) => p.schema === "article").map((p) => p.path));
   const logFile = stateFile("refreshed.json");
   const log = loadJson<RefreshLogEntry[]>(logFile, []);
-  const all = refreshCandidates(loadBacklog(stateFile("backlog.json")), [...loadJson<RecordedCandidate[]>(path.join(HERE, "refresh-candidates.json"), []), ...loadJson<RecordedCandidate[]>(stateFile("review-candidates.json"), [])], log, eligible);
+  const all = refreshCandidates(loadBacklog(stateFile("backlog.json")), [...loadJson<RecordedCandidate[]>(path.join(HERE, "refresh-candidates.json"), []), ...loadJson<RecordedCandidate[]>(stateFile("review-candidates.json"), [])], withClosedRefreshes(log, loadDeclined().refreshes), eligible);
   // A page with an open refresh pull request is not proposed again.
   const waiting = (process.env.SEO_OPEN_REFRESH_TITLES || "").toLowerCase();
   const available = all.filter((c) => !waiting.includes(findSeoPage(c.path)!.h1.toLowerCase()));
@@ -348,14 +377,30 @@ async function main() {
   const context = buildContext(candidate.path);
   const existing = SEO_PAGES.find((p) => p.path === candidate.path)!;
 
+  // The blocks of the hand-written page that the refresh must carry over unchanged.
+  const original = handWrittenGuide(candidate.path)?.bodyHtml;
+  const render = (p: GeneratedPageContent) => toSeoPage(p, isLinkablePath, original);
+  let titleReason: string | undefined;
+
   // Writer stage: one attempt, plus one retry if the structural checks fail.
   async function write(feedback?: { page: unknown; errors: string[] }) {
     let previous = feedback;
     for (let attempt = 1; attempt <= 2; attempt++) {
       const answer = await ask(client, refreshPrompt(candidate, before!, beforeRuns, previous));
-      const { evidence: _unused, ...content } = answer;
+      const { evidence: _unused, titleChangeReason, ...content } = answer;
+      // The title and meta description stay as they are unless the writer gives a reason.
+      // The heading, the card text and the kicker always stay: other pages show them.
+      const reason = titleChangeReason.trim();
+      const keepTitle = !reason || (content.title === before!.title && content.description === before!.description);
+      titleReason = keepTitle ? undefined : reason;
       const draft: GeneratedPageContent = {
         ...content,
+        title: keepTitle ? before!.title : content.title,
+        description: keepTitle ? before!.description : content.description,
+        h1: before!.h1,
+        kicker: before!.kicker,
+        cardTitle: before!.cardTitle,
+        cardBlurb: before!.cardBlurb,
         // The address and the links from other pages do not change in a refresh.
         slug,
         inboundLinks: [],
@@ -384,7 +429,7 @@ async function main() {
   };
 
   let { page, checks, answer } = await write();
-  let afterRuns = await judge(toSeoPage(page, isLinkablePath));
+  let afterRuns = await judge(render(page));
   let attempt: 1 | 2 = 1;
   let firstAttemptFailedOn: string | undefined;
   let verdict = verdictOf(afterRuns);
@@ -392,13 +437,13 @@ async function main() {
   if (!verdict.pass && CONFIG.quality.enforce) {
     firstAttemptFailedOn = verdict.failedOn.join("; ");
     ({ page, checks, answer } = await write({ page: answer, errors: [...feedbackFor(afterRuns), ...verdict.failedOn] }));
-    afterRuns = await judge(toSeoPage(page, isLinkablePath));
+    afterRuns = await judge(render(page));
     attempt = 2;
     verdict = verdictOf(afterRuns);
     console.error(`Refreshed version, second attempt: ${verdict.total} of 100, ${verdict.pass ? "pass" : `FAIL (${verdict.failedOn.join("; ")})`}.`);
   }
 
-  const after = toSeoPage(page, isLinkablePath);
+  const after = render(page);
   const html = renderPage(after, (p) => (p === after.path ? after : findSeoPage(p)));
   if (!html.includes("</html>")) throw new Error("the refreshed page did not render");
 
@@ -415,6 +460,8 @@ async function main() {
     wordsBefore: articleText(existing).split(/\s+/).filter(Boolean).length,
     wordsAfter: wordCount(page),
     beforeIsHandWritten: !existsSync(file),
+    titleReason,
+    kept: original ? keptFragments(original) : [],
   });
   const rejected = !verdict.pass && CONFIG.quality.enforce;
 

@@ -317,7 +317,11 @@ PATH=/usr/local/bin:/usr/bin:/bin
 ### Day to day
 
 - **Review a pull request:** read the report in its description, then merge or close.
-  Closing rejects it; the topic is not proposed again.
+  Closing is a rejection. A closed new-page topic is rejected for good and never written
+  again. A closed refresh counts like a completed one: that page is not proposed again
+  for 90 days from the day you closed it (`refresh.cooldownDays`), then it is due again.
+  The record is `declined.json` on the `seo-state` branch; delete an entry there to
+  allow a retry sooner.
 - **Pause:** if the performance review opens an issue labelled `seo-paused`, nothing is
   written until you close it.
 - **Remove a generated page:** delete its JSON file. For a refreshed page this brings
@@ -337,8 +341,13 @@ PATH=/usr/local/bin:/usr/bin:/bin
 - Comes from Search Console queries with no dedicated page (at least 5 impressions in 90
   days), then autocomplete suggestions (from at least 2 seed phrases), then competitor
   topics; an entry in `seo/manual-topics.txt` goes first.
-- Excluded from every source: commercial queries, requests for a religious ruling,
-  medical questions, anything not about Muslim prayer mats.
+- Excluded from every source: commercial queries; requests for a religious ruling;
+  medical questions; mosque, institution and space-planning topics (prayer rooms and
+  halls, rows, capacity, layout); topics that depend on figures the shop does not have
+  (statistics, market data, history and dates, regulations); anything not about Muslim
+  prayer mats.
+- A topic whose pull request you closed, or that failed the quality gate twice, is
+  never tried again.
 - A query one of our URLs already ranks in the top 7 for is covered; a query whose
   dedicated page ranks lower becomes a refresh candidate, not a new page.
 - Rejected when an existing page already answers the same question (intent similarity
@@ -349,6 +358,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 - 350 to 1,600 words in at least 2 sections; 0 to 5 FAQs in plain text.
 - At least 2 internal links, all to real pages; 2 to 5 related pages.
 - At most 2 link sentences added to older pages, one per page, each in a real section.
+  Only guides receive them: never the homepage, a product page, a shop page or
+  `/prayer-rugs/`.
 - Headings must not nearly repeat those of the last 10 generated pages.
 
 *Facts*
@@ -365,6 +376,14 @@ median decides)
 - Total at least 80 of 100; Accuracy at least 16 of 20; Product accuracy at least 12 of
   15; Originality at least 8 of 15; Relevance at least 6 of 10; no invented fact.
 - A refresh must also score at least as high as the page it replaces.
+
+*Refresh*
+- Every product gallery, boxed call-out and button of the hand-written page is carried
+  over unchanged, each exactly once. They are copied from the hand-written file; the
+  writer can place them but not alter them.
+- The heading and the card text never change. The title and meta description stay as
+  they are unless the writer gives a reason; the report then shows both versions and
+  the reason.
 
 *Re-checked on published pages* on every pull request and before every run: prices,
 catalogue IDs, banned claims, internal links and related pages.

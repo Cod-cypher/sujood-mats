@@ -133,6 +133,7 @@ test("refresh report: evidence, both scorecards, and the page before and after",
     wordsBefore: 400,
     wordsAfter: 900,
     beforeIsHandWritten: true,
+    kept: [],
   });
   assert.deepEqual([...md.matchAll(/^## (\d)\. /gm)].map((m) => m[1]), ["1", "2", "3", "4", "5"]);
   assert.match(md, /\| orthopedic prayer mat \| 261 \| 0 \| 12 \| last 90 days \|/);

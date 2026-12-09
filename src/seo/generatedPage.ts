@@ -18,7 +18,7 @@ export interface GeneratedBlock {
    * "paragraph" uses `text`; "list" uses `items`; "table" uses `rows`, whose first row is
    * the header; "productImage" uses `productId`; "diagram" uses `diagram` and `productIds`.
    */
-  type: "paragraph" | "list" | "table" | "productImage" | "diagram";
+  type: "paragraph" | "list" | "table" | "productImage" | "diagram" | "keep";
   text: string;
   items: string[];
   rows?: string[][];
@@ -28,6 +28,8 @@ export interface GeneratedBlock {
   diagram?: string;
   /** For a diagram: the catalogue IDs of the products it compares. */
   productIds?: string[];
+  /** For "keep", in a refreshed page only: the id of the original page's block to carry over unchanged. */
+  keepId?: string;
 }
 
 export interface GeneratedSection {
@@ -135,7 +137,71 @@ function inline(raw: string, isKnownPath: (path: string) => boolean): string {
   return html + esc(text.slice(last));
 }
 
-function block(b: GeneratedBlock, isKnownPath: (path: string) => boolean): string {
+/**
+ * A piece of a hand-written page that a refreshed version must carry over unchanged:
+ * a product gallery, a boxed call-out, a button. It is copied from the hand-written
+ * file as it stands, so it is trusted HTML written by a person, never by the model.
+ */
+export interface KeptFragment {
+  id: string;
+  kind: "call-out" | "gallery" | "button" | "image";
+  html: string;
+  /** What it says, as plain text, for the writer and for reports. */
+  text: string;
+}
+
+const KEEP_OPEN = /<div class="(card|swatches|shop|cta|product-hero)(?:\s[^"]*)?"[^>]*>|<figure[^>]*>|<img class="inline"[^>]*>/g;
+const KEEP_KIND: Record<string, KeptFragment["kind"]> = { card: "call-out", swatches: "gallery", shop: "gallery", "product-hero": "gallery", cta: "button" };
+
+/** The galleries, call-outs, buttons and images of a hand-written page body, in order. */
+export function keptFragments(bodyHtml: string): KeptFragment[] {
+  const fragments: KeptFragment[] = [];
+  KEEP_OPEN.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = KEEP_OPEN.exec(bodyHtml))) {
+    const start = m.index;
+    let end: number;
+    let kind: KeptFragment["kind"];
+    if (m[0].startsWith("<img")) {
+      end = start + m[0].length;
+      kind = "image";
+    } else if (m[0].startsWith("<figure")) {
+      const close = bodyHtml.indexOf("</figure>", start);
+      if (close < 0) continue;
+      end = close + "</figure>".length;
+      kind = "image";
+    } else {
+      // Walk to the matching </div>, counting any divs nested inside.
+      let depth = 0;
+      const tag = /<div\b|<\/div>/g;
+      tag.lastIndex = start;
+      end = -1;
+      let t: RegExpExecArray | null;
+      while ((t = tag.exec(bodyHtml))) {
+        depth += t[0] === "</div>" ? -1 : 1;
+        if (depth === 0) {
+          end = t.index + t[0].length;
+          break;
+        }
+      }
+      if (end < 0) continue;
+      kind = KEEP_KIND[m[1]];
+    }
+    const html = bodyHtml.slice(start, end);
+    fragments.push({ id: `keep-${fragments.length + 1}`, kind, html, text: plainText(html.replace(/<img[^>]*\balt="([^"]*)"[^>]*>/g, " [image: $1] ")) });
+    // Anything nested inside this fragment belongs to it.
+    KEEP_OPEN.lastIndex = end;
+  }
+  return fragments;
+}
+
+function block(b: GeneratedBlock, isKnownPath: (path: string) => boolean, kept: KeptFragment[] = []): string {
+  if (b.type === "keep") {
+    const fragment = kept.find((k) => k.id === b.keepId);
+    // A refreshed page must never silently lose a gallery or call-out, so this stops the build.
+    if (!fragment) throw new Error(`a generated page asks to keep block "${b.keepId}", but the page it refreshes has no such block`);
+    return `      ${fragment.html}`;
+  }
   if (b.type === "list") {
     return `      <ul>
 ${b.items.map((item) => `        <li>${inline(item, isKnownPath)}</li>`).join("\n")}
@@ -194,7 +260,7 @@ export function imageBlocks(c: GeneratedPageContent): { block: GeneratedBlock; h
 
 /** The text units of one block: its paragraph, its list items, or its table cells. An image has none. */
 export const blockText = (b: GeneratedBlock): string[] =>
-  b.type === "list" ? b.items : b.type === "table" ? (b.rows ?? []).flat() : b.type === "productImage" || b.type === "diagram" ? [] : [b.text];
+  b.type === "list" ? b.items : b.type === "table" ? (b.rows ?? []).flat() : b.type === "productImage" || b.type === "diagram" || b.type === "keep" ? [] : [b.text];
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 /** HTML to the plain text a reader sees, on one line. */
@@ -245,7 +311,12 @@ export function allText(c: GeneratedPageContent): string[] {
   ];
 }
 
-export function toSeoPage(c: GeneratedPageContent, isKnownPath: (path: string) => boolean): SeoPage {
+/**
+ * @param originalBodyHtml  For a refreshed page: the body of the hand-written page it
+ *                          replaces, from which its "keep" blocks are copied.
+ */
+export function toSeoPage(c: GeneratedPageContent, isKnownPath: (path: string) => boolean, originalBodyHtml?: string): SeoPage {
+  const kept = originalBodyHtml ? keptFragments(originalBodyHtml) : [];
   return {
     path: generatedPath(c.slug),
     title: c.title,
@@ -266,7 +337,7 @@ export function toSeoPage(c: GeneratedPageContent, isKnownPath: (path: string) =
     faqs: c.faqs.map((f) => ({ question: f.question, answer: withPrices(f.answer) })),
     bodyHtml: `
 ${c.sections
-  .map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.blocks.map((b) => block(b, isKnownPath)).join("\n")}`)
+  .map((s) => `      <h2>${esc(s.heading)}</h2>\n${s.blocks.map((b) => block(b, isKnownPath, kept)).join("\n")}`)
   .join("\n\n")}
 `,
   };

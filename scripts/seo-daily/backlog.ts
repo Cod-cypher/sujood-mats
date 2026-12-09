@@ -13,7 +13,8 @@ import "dotenv/config";
 import Anthropic from "@anthropic-ai/sdk";
 
 import { knownPages, ownNames } from "./context";
-import { loadEvidence, rejectedTitles } from "./research";
+import { loadDeclined } from "./declined";
+import { loadEvidence, rejectedPages } from "./research";
 import { stateFile } from "./state";
 import { buildBacklog, loadBacklog, readManualTopics, saveBacklog, summary } from "./topics";
 
@@ -30,7 +31,17 @@ async function main() {
   const file = stateFile("backlog.json");
 
   const items = await buildBacklog(
-    { evidence, manual: readManualTopics(), pages: knownPages(waiting), ownNames, rejected: rejectedTitles() },
+    {
+      evidence,
+      manual: readManualTopics(),
+      pages: knownPages(waiting),
+      ownNames,
+      // Never tried again: failed the quality gate twice, or closed by the reviewer.
+      rejected: [
+        ...rejectedPages().map((r) => ({ targetQuery: r.targetQuery, reason: `failed the quality gate twice on ${r.date}` })),
+        ...loadDeclined().topics.map((t) => ({ targetQuery: t.targetQuery, reason: `rejected by the reviewer: pull request #${t.pr} was closed on ${t.date}` })),
+      ],
+    },
     useModel ? new Anthropic() : undefined
   );
 
@@ -39,6 +50,7 @@ async function main() {
   for (const old of loadBacklog(file)) {
     if (old.status !== "in-review" && old.status !== "rejected" && !old.reason?.startsWith("intent overlap")) continue;
     const item = items.find((i) => i.targetQuery === old.targetQuery);
+    // A topic whose pull request the reviewer closed is rejected, not still in review.
     if (item && item.status === "candidate") Object.assign(item, { status: old.status, reason: old.reason, updates: old.updates });
   }
 

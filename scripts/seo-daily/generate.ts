@@ -29,6 +29,7 @@ import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import { CONFIG } from "./config";
 import { buildContext, knownPages } from "./context";
 import { evaluateRuns, feedbackFor, gate, qualityReport } from "./evaluate";
+import { loadDeclined } from "./declined";
 import { imageReport } from "./images";
 import { pageParts } from "./pageParts";
 import { buildReport } from "./report";
@@ -71,18 +72,22 @@ export const PageSchema = z.object({
       heading: z.string(),
       blocks: z.array(
         z.object({
-          type: z.enum(["paragraph", "list", "table", "productImage", "diagram"]),
+          type: z.enum(["paragraph", "list", "table", "productImage", "diagram", "keep"]),
           text: z.string().describe('The paragraph text. Empty string unless type is "paragraph".'),
           items: z.array(z.string()).describe('The list items. Empty array unless type is "list".'),
           rows: z.array(z.array(z.string())).describe('The table rows; the first row is the header. Empty array unless type is "table".'),
           productId: z.string().describe('The catalogue id of the product whose photograph to show. Empty string unless type is "productImage".'),
           diagram: z.string().describe('"size-comparison" or "thickness-comparison". Empty string unless type is "diagram".'),
           productIds: z.array(z.string()).describe('The catalogue ids of the two or three products a diagram compares. Empty array unless type is "diagram".'),
+          keepId: z.string().describe('The id of a block of the existing page to carry over unchanged, e.g. "keep-1". Empty string unless type is "keep", which is used only when improving an existing page.'),
         })
       ),
     })
   ),
   faqs: z.array(z.object({ question: z.string(), answer: z.string() })),
+  titleChangeReason: z
+    .string()
+    .describe("Only when improving an existing page: one sentence on why its title and meta description had to change. Empty string when you kept them, and always empty for a new page."),
   inboundLinks: z
     .array(
       z.object({
@@ -101,7 +106,7 @@ const avoid = (process.env.SEO_AVOID || "")
 
 // Topics that failed the quality gate twice are treated like pages waiting for review:
 // the writer is told not to repeat them and the overlap test rejects a near-copy.
-avoid.push(...rejectedTitles());
+avoid.push(...rejectedTitles(), ...loadDeclined().topics.map((t) => t.title));
 
 const context = buildContext(undefined, avoid);
 
@@ -121,6 +126,7 @@ Images:
 - Most pages need no image, and a page with none is a good page. Never add one to fill space or to break up text.
 - A "productImage" block shows the catalogue photograph of one of our products. Use it only inside a section that discusses that product by name, at most once per product. You give only the catalogue id; the picture, its alt text and its caption come from the catalogue.
 - A "diagram" block draws one of two diagrams from the catalogue's own numbers: "size-comparison" (our mats as rectangles to the same scale) or "thickness-comparison" (their thicknesses as bars to the same scale). Use one only in a section that compares the sizes or the thicknesses of the products you list in productIds, and only when seeing it helps more than reading the numbers.
+- A "keep" block is used only when you are improving an existing page and have been given blocks to keep. Never use it in a new page.
 - There are no other images. Do not describe, request or refer to any picture that these two blocks cannot produce.
 
 More on style:
@@ -314,7 +320,7 @@ async function main() {
     for (let attempt = 1; attempt <= 2; attempt++) {
       const answer = await ask(client, userPrompt(topic, previous));
       // `evidence` is for the reviewer only; it is not part of the page.
-      const { evidence: reason, ...content } = answer;
+      const { evidence: reason, titleChangeReason: _notForNewPages, ...content } = answer;
       const draft: GeneratedPageContent = { ...content, updated };
       // The target query is the backlog item's, not whatever the writer reports.
       if (item) {

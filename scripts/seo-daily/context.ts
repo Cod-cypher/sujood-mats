@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 
 import { FAQS, PRODUCTS } from "../../src/data";
 import { GENERATED_CONTENT } from "../../src/seo/generated/index";
-import { generatedPath, sectionsOf } from "../../src/seo/generatedPage";
+import { generatedPath, keptFragments, sectionsOf } from "../../src/seo/generatedPage";
 import { PRODUCT_SEO } from "../../src/seo/products";
-import { LINK_SOURCE_PAGES, SEO_PAGES, inboundLinkCount, isLinkablePath } from "../../src/seo/registry";
+import { LINK_SOURCE_PAGES, SEO_PAGES, handWrittenGuide, inboundLinkCount, isCommercialPage, isLinkablePath } from "../../src/seo/registry";
 import type { KnownPage } from "./topics";
 import type { ValidationContext } from "./validate";
 
@@ -54,7 +54,7 @@ export function knownPages(waiting: string[] = []): KnownPage[] {
         title: p.title,
         h1: p.h1,
         targetQuery: targetQuery.get(p.path),
-        kind: p.path === "/guides/" ? "hub" : p.schema === "article" ? "guide" : "commercial",
+        kind: p.path === "/guides/" ? "hub" : isCommercialPage(p.path) || p.schema !== "article" ? "commercial" : "guide",
       })
     ),
     ...waiting.map((title): KnownPage => ({ path: "(open pull request)", title, h1: title, kind: "open pull request" })),
@@ -87,6 +87,8 @@ export function buildContext(self?: string, waiting: string[] = []): ValidationC
       inboundCount: inboundLinkCount(p.path),
     })),
     imageBytes,
+    // Checking a refreshed (or to-be-refreshed) hand-written guide: its blocks must be kept.
+    keep: self && handWrittenGuide(self) ? keptFragments(handWrittenGuide(self)!.bodyHtml) : undefined,
     recentPages: older.map((c) => ({ path: generatedPath(c.slug), headings: c.sections.map((s) => s.heading) })),
   };
 }

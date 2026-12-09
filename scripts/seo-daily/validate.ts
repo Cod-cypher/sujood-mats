@@ -40,6 +40,12 @@ export interface ValidationContext {
   recentPages: { path: string; headings: string[] }[];
   /** Size in bytes of an image file as served, or undefined when the file does not exist. */
   imageBytes: (src: string) => number | undefined;
+  /**
+   * When the page is a refresh of a hand-written page: the galleries, call-outs and
+   * buttons of that page, each of which the refresh must carry over exactly once.
+   * Undefined for a new page, which has nothing to keep.
+   */
+  keep?: { id: string; kind: string; text: string }[];
 }
 
 // First path segments used by the app itself.
@@ -336,6 +342,29 @@ export function runChecks(c: GeneratedPageContent, ctx: ValidationContext): Chec
       hits.length ? hits.map((h) => `"${h.phrase}" (${h.category})`).join(", ") : "none found",
       "none, unless the catalogue states it (medical and ruling phrases never)",
       hits.map((h) => `"${h.phrase}" is a ${h.category} claim that our catalogue does not make; remove it`)
+    );
+  }
+
+  // Kept blocks: a refresh carries over every gallery, call-out and button of the page it
+  // replaces, each exactly once. A new page has none.
+  {
+    const used = c.sections.flatMap((s) => s.blocks).filter((b) => b.type === "keep").map((b) => b.keepId ?? "");
+    const expected = ctx.keep ?? [];
+    const problems: string[] = [];
+    for (const k of expected) {
+      const n = used.filter((id) => id === k.id).length;
+      if (n === 0) problems.push(`the ${k.kind} "${k.id}" of the current page is missing (${k.text.slice(0, 60)}...); every one must be kept`);
+      if (n > 1) problems.push(`the ${k.kind} "${k.id}" is placed ${n} times; place it once`);
+    }
+    for (const id of new Set(used)) {
+      if (!expected.some((k) => k.id === id)) problems.push(ctx.keep ? `"${id}" is not a block of the current page; the blocks to keep are ${expected.map((k) => k.id).join(", ") || "none"}` : `a new page cannot use a "keep" block ("${id}")`);
+    }
+    add(
+      "kept-blocks",
+      "Galleries and call-outs kept",
+      expected.length ? `${expected.filter((k) => used.includes(k.id)).length} of ${expected.length}` : used.length ? `${used.length} keep block(s) on a page with nothing to keep` : "nothing to keep",
+      "every gallery, call-out and button of the page being refreshed, exactly once",
+      problems
     );
   }
 
