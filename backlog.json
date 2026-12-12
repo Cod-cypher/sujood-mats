@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-11T06:00:55.343Z",
+  "builtAt": "2026-12-12T06:02:36.973Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -101,7 +101,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "How to choose a prayer mat that eases kneeling discomfort, comparing padding thickness, foam types and cushioned features.",
+      "angle": "Explains which mat thicknesses, padding types and materials make kneeling and prostrating more comfortable for sore knees.",
       "reason": "intent overlap of 92 with /orthopedic-prayer-mats/: Dedicated page on orthopedic prayer mats for knee and joint pain answers the same searcher need. Improve /orthopedic-prayer-mats/ for \"prayer mat for knee pain\": 39 impressions, 2 clicks, average position 9.9 over 90 days.",
       "updates": "/orthopedic-prayer-mats/"
     },
@@ -265,7 +265,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Which prayer mat materials can safely go in a washing machine, which cannot, and the settings to use.",
+      "angle": "Covers which prayer mat materials can go in a washing machine, which settings to use, and when hand washing is safer.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
@@ -1691,8 +1691,9 @@
           "lightweight mat for travel prayer mat"
         ]
       },
-      "status": "excluded",
-      "reason": "commercial query (judged by the classifier)"
+      "status": "in-review",
+      "angle": "Shows the main kinds of prayer mats by material, thickness, design and use so readers can see the range of options.",
+      "reason": "intent overlap of 97 with (open pull request) New page: Prayer mat examples: the main types and what each suits: Same topic: an overview of the main prayer mat types and what each suits."
     },
     {
       "targetQuery": "prayer mat rules",
@@ -1826,7 +1827,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer rug size",
@@ -1840,7 +1841,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer matt size",
@@ -1854,7 +1855,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "sheep wool prayer mat",
@@ -1931,8 +1932,9 @@
           "prayer mat gift ideas"
         ]
       },
-      "status": "excluded",
-      "reason": "commercial query (judged by the classifier)"
+      "status": "in-review",
+      "angle": "Gives ideas for choosing, personalising, gifting and displaying prayer mats in different styles and materials.",
+      "reason": "pull request opened on 2026-12-12 for /prayer-mat-ideas/"
     },
     {
       "targetQuery": "prayer mat size in mosque",
@@ -1958,7 +1960,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "can you wash a prayer rug in. the washing machine",
@@ -2053,7 +2055,13 @@
     },
     {
       "targetQuery": "standard muslim prayer mat size",
-      "supportingQueries": [],
+      "supportingQueries": [
+        "prayer mat size in inches",
+        "prayer rug size",
+        "prayer matt size",
+        "prayer mat size in mm",
+        "muslim prayer mat size"
+      ],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2061,18 +2069,12 @@
           "standard prayer mat size"
         ]
       },
-      "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "status": "candidate",
+      "angle": "Lists the usual lengths and widths of adult, child and travel prayer mats in inches and centimetres, and how to pick a size for your height."
     },
     {
       "targetQuery": "muslim prayer mat size",
-      "supportingQueries": [
-        "prayer mat size in inches",
-        "prayer rug size",
-        "prayer matt size",
-        "prayer mat size in mm",
-        "standard muslim prayer mat size"
-      ],
+      "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2080,9 +2082,8 @@
           "standard prayer mat size"
         ]
       },
-      "status": "covered",
-      "angle": "Common prayer mat dimensions in cm, inches and mm, and how to pick a size for your height and use.",
-      "reason": "intent overlap of 95 with /prayer-mat-size-guide/: Dedicated size guide with dimensions in cm and inches answers the same question."
+      "status": "duplicate",
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "do you need a prayer mat to pray",
@@ -2112,9 +2113,7 @@
     },
     {
       "targetQuery": "how to wash a prayer rug",
-      "supportingQueries": [
-        "how to wash muslim prayer mat"
-      ],
+      "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2122,9 +2121,8 @@
           "how to clean a prayer mat"
         ]
       },
-      "status": "covered",
-      "angle": "Step-by-step washing of a prayer rug by hand or machine depending on its material, plus drying without damage.",
-      "reason": "intent overlap of 88 with /how-to-clean-a-prayer-mat/: Covers cleaning prayer mats by material, which is essentially the same question as washing a prayer rug, so a new page would compete with it."
+      "status": "duplicate",
+      "reason": "same question as \"how to clean a prayer rug\""
     },
     {
       "targetQuery": "how to wash foam prayer mat",
@@ -2137,7 +2135,7 @@
         ]
       },
       "status": "covered",
-      "angle": "How to wash a foam-padded prayer mat without damaging the foam, including hand washing and drying flat.",
+      "angle": "Explains how to clean a foam-padded prayer mat safely so the foam does not lose shape or stay damp.",
       "reason": "intent overlap of 72 (median of 65 / 72 / 75) with /how-to-clean-a-prayer-mat/: This cleaning guide explicitly covers foam mats, so a dedicated foam-washing page would largely compete with it, though it may lack depth on drying foam."
     },
     {
@@ -2151,7 +2149,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"how to wash a prayer rug\""
+      "reason": "same question as \"how to clean a prayer rug\""
     },
     {
       "targetQuery": "how to wash thick prayer mat",
@@ -2164,12 +2162,15 @@
         ]
       },
       "status": "in-review",
-      "angle": "Washing and thoroughly drying thick or heavy prayer mats so they don't stay damp or lose shape.",
+      "angle": "Covers washing and thoroughly drying thick or heavily padded prayer mats that are too bulky for normal machine washing.",
       "reason": "pull request opened on 2026-12-10 for /how-to-wash-a-thick-prayer-mat/"
     },
     {
       "targetQuery": "how to clean a prayer rug",
-      "supportingQueries": [],
+      "supportingQueries": [
+        "how to wash a prayer rug",
+        "how to wash muslim prayer mat"
+      ],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2178,7 +2179,7 @@
         ]
       },
       "status": "covered",
-      "angle": "Routine cleaning of a prayer rug: shaking out, vacuuming, spot-cleaning stains and drying properly.",
+      "angle": "A step-by-step guide to spot cleaning, washing and drying a prayer rug without damaging its pile or colours.",
       "reason": "intent overlap of 95 with /how-to-clean-a-prayer-mat/: Prayer rug and prayer mat are the same item, so this already answers how to clean one including routine care."
     },
     {
