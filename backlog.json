@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-17T06:01:02.233Z",
+  "builtAt": "2026-12-18T06:02:29.709Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -8,14 +8,14 @@
       "evidence": {
         "searchConsole": {
           "days": 90,
-          "impressions": 277,
+          "impressions": 284,
           "clicks": 7,
-          "position": 12.4,
+          "position": 12.3,
           "urls": [
             {
               "page": "/orthopedic-prayer-mats/",
-              "impressions": 267,
-              "position": 11.2
+              "impressions": 274,
+              "position": 11.1
             },
             {
               "page": "/products/rawdah-orthopedic/",
@@ -32,29 +32,7 @@
       },
       "status": "update-candidate",
       "updates": "/orthopedic-prayer-mats/",
-      "reason": "/orthopedic-prayer-mats/ is a page about this query but ranks at position 11.2; improve that page"
-    },
-    {
-      "targetQuery": "cushioned knee prayer mat",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 41,
-          "clicks": 0,
-          "position": 37.1,
-          "urls": [
-            {
-              "page": "/orthopedic-prayer-mats/",
-              "impressions": 41,
-              "position": 37.1
-            }
-          ]
-        }
-      },
-      "status": "excluded",
-      "reason": "commercial query (judged by the classifier)"
+      "reason": "/orthopedic-prayer-mats/ is a page about this query but ranks at position 11.1; improve that page"
     },
     {
       "targetQuery": "wool prayer mat",
@@ -63,13 +41,13 @@
       "evidence": {
         "searchConsole": {
           "days": 90,
-          "impressions": 39,
+          "impressions": 47,
           "clicks": 2,
           "position": 8.7,
           "urls": [
             {
               "page": "/wool-prayer-mats/",
-              "impressions": 39,
+              "impressions": 47,
               "position": 8.7
             }
           ]
@@ -80,30 +58,53 @@
       "reason": "/wool-prayer-mats/ is a page about this query but ranks at position 8.7; improve that page"
     },
     {
-      "targetQuery": "prayer mat for knee pain",
-      "supportingQueries": [
-        "padded prayer mat for knee pain"
-      ],
+      "targetQuery": "cushioned knee prayer mat",
+      "supportingQueries": [],
       "source": "search-console",
       "evidence": {
         "searchConsole": {
           "days": 90,
-          "impressions": 38,
-          "clicks": 2,
-          "position": 9.9,
+          "impressions": 47,
+          "clicks": 0,
+          "position": 35.8,
           "urls": [
             {
               "page": "/orthopedic-prayer-mats/",
-              "impressions": 38,
-              "position": 9.9
+              "impressions": 47,
+              "position": 35.8
             }
           ]
         }
       },
-      "status": "update-candidate",
-      "angle": "Explains which mat thicknesses, paddings and materials make kneeling and prostration more comfortable for sore knees, and what to look for when choosing one.",
-      "reason": "intent overlap of 92 with /orthopedic-prayer-mats/: Dedicated page on orthopedic prayer mats for knee and joint pain answers the same searcher need. Improve /orthopedic-prayer-mats/ for \"prayer mat for knee pain\": 39 impressions, 2 clicks, average position 9.9 over 90 days.",
-      "updates": "/orthopedic-prayer-mats/"
+      "status": "excluded",
+      "reason": "commercial query (judged by the classifier)"
+    },
+    {
+      "targetQuery": "prayer mat for knee pain",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 37,
+          "clicks": 2,
+          "position": 9.7,
+          "urls": [
+            {
+              "page": "/orthopedic-prayer-mats/",
+              "impressions": 36,
+              "position": 9.9
+            },
+            {
+              "page": "/prayer-mat-guide/",
+              "impressions": 1,
+              "position": 1
+            }
+          ]
+        }
+      },
+      "status": "covered",
+      "reason": "/prayer-mat-guide/ already ranks at position 1 for it"
     },
     {
       "targetQuery": "prayer mat with comfort",
@@ -150,6 +151,34 @@
       "reason": "commercial query (judged by the classifier)"
     },
     {
+      "targetQuery": "orthopedic prayer rug",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 15,
+          "clicks": 0,
+          "position": 20.9,
+          "urls": [
+            {
+              "page": "/orthopedic-prayer-mats/",
+              "impressions": 13,
+              "position": 17.2
+            },
+            {
+              "page": "/products/rawdah-orthopedic/",
+              "impressions": 2,
+              "position": 45
+            }
+          ]
+        }
+      },
+      "status": "update-candidate",
+      "updates": "/orthopedic-prayer-mats/",
+      "reason": "/orthopedic-prayer-mats/ is a page about this query but ranks at position 17.2; improve that page"
+    },
+    {
       "targetQuery": "prayer mat size",
       "supportingQueries": [],
       "source": "search-console",
@@ -172,32 +201,48 @@
       "reason": "/prayer-mat-size-guide/ already ranks at position 4.3 for it"
     },
     {
-      "targetQuery": "orthopedic prayer rug",
+      "targetQuery": "sujood mate",
       "supportingQueries": [],
       "source": "search-console",
       "evidence": {
         "searchConsole": {
           "days": 90,
           "impressions": 14,
-          "clicks": 0,
-          "position": 21.5,
+          "clicks": 1,
+          "position": 9.9,
           "urls": [
             {
-              "page": "/orthopedic-prayer-mats/",
-              "impressions": 12,
-              "position": 17.6
-            },
-            {
-              "page": "/products/rawdah-orthopedic/",
-              "impressions": 2,
-              "position": 45
+              "page": "/",
+              "impressions": 14,
+              "position": 9.9
             }
           ]
         }
       },
-      "status": "update-candidate",
-      "updates": "/orthopedic-prayer-mats/",
-      "reason": "/orthopedic-prayer-mats/ is a page about this query but ranks at position 17.6; improve that page"
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "wool prayer rug",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 12,
+          "clicks": 0,
+          "position": 5,
+          "urls": [
+            {
+              "page": "/wool-prayer-mats/",
+              "impressions": 12,
+              "position": 5
+            }
+          ]
+        }
+      },
+      "status": "covered",
+      "reason": "/wool-prayer-mats/ already ranks at position 5 for it"
     },
     {
       "targetQuery": "orthopedic memory foam prayer mat",
@@ -222,28 +267,6 @@
       "reason": "/orthopedic-prayer-mats/ already ranks at position 4.5 for it"
     },
     {
-      "targetQuery": "wool prayer rug",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 11,
-          "clicks": 0,
-          "position": 4.1,
-          "urls": [
-            {
-              "page": "/wool-prayer-mats/",
-              "impressions": 11,
-              "position": 4.1
-            }
-          ]
-        }
-      },
-      "status": "covered",
-      "reason": "/wool-prayer-mats/ already ranks at position 4.1 for it"
-    },
-    {
       "targetQuery": "can you wash prayer mat in washing machine",
       "supportingQueries": [
         "can you wash a prayer rug in. the washing machine"
@@ -265,12 +288,12 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which prayer mat materials can safely go in a washing machine, which settings and detergents to use, and when to hand wash instead.",
+      "angle": "Explains which prayer mat materials can go in a washing machine, which settings to use, and when to hand wash or spot clean instead.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
     {
-      "targetQuery": "travel prayer mat",
+      "targetQuery": "sujood mat",
       "supportingQueries": [],
       "source": "search-console",
       "evidence": {
@@ -278,19 +301,50 @@
           "days": 90,
           "impressions": 9,
           "clicks": 0,
-          "position": 20.9,
+          "position": 19.1,
           "urls": [
             {
+              "page": "/",
+              "impressions": 7,
+              "position": 15.3
+            },
+            {
+              "page": "/luxury-prayer-mats/",
+              "impressions": 1,
+              "position": 55
+            },
+            {
               "page": "/travel-prayer-mats/",
-              "impressions": 9,
-              "position": 20.9
+              "impressions": 1,
+              "position": 10
             }
           ]
         }
       },
-      "status": "update-candidate",
-      "updates": "/travel-prayer-mats/",
-      "reason": "/travel-prayer-mats/ is a page about this query but ranks at position 20.9; improve that page"
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "prayer mat dimensions",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 8,
+          "clicks": 0,
+          "position": 2.9,
+          "urls": [
+            {
+              "page": "/prayer-mat-size-guide/",
+              "impressions": 8,
+              "position": 2.9
+            }
+          ]
+        }
+      },
+      "status": "covered",
+      "reason": "/prayer-mat-size-guide/ already ranks at position 2.9 for it"
     },
     {
       "targetQuery": "prayer mat size in feet",
@@ -315,7 +369,7 @@
       "reason": "/prayer-mat-size-guide/ already ranks at position 5.3 for it"
     },
     {
-      "targetQuery": "sujood mate",
+      "targetQuery": "travel prayer mat",
       "supportingQueries": [],
       "source": "search-console",
       "evidence": {
@@ -323,18 +377,19 @@
           "days": 90,
           "impressions": 8,
           "clicks": 0,
-          "position": 9.5,
+          "position": 20.9,
           "urls": [
             {
-              "page": "/",
+              "page": "/travel-prayer-mats/",
               "impressions": 8,
-              "position": 9.5
+              "position": 20.9
             }
           ]
         }
       },
-      "status": "excluded",
-      "reason": "commercial query"
+      "status": "update-candidate",
+      "updates": "/travel-prayer-mats/",
+      "reason": "/travel-prayer-mats/ is a page about this query but ranks at position 20.9; improve that page"
     },
     {
       "targetQuery": "prayer mat",
@@ -343,47 +398,20 @@
       "evidence": {
         "searchConsole": {
           "days": 90,
-          "impressions": 7,
+          "impressions": 6,
           "clicks": 0,
-          "position": 4.1,
+          "position": 3.8,
           "urls": [
             {
               "page": "/prayer-mat-guide/",
               "impressions": 6,
               "position": 3.8
-            },
-            {
-              "page": "/orthopedic-prayer-mats/",
-              "impressions": 1,
-              "position": 6
             }
           ]
         }
       },
       "status": "covered",
       "reason": "/prayer-mat-guide/ already ranks at position 3.8 for it"
-    },
-    {
-      "targetQuery": "prayer mat dimensions",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 7,
-          "clicks": 0,
-          "position": 2.7,
-          "urls": [
-            {
-              "page": "/prayer-mat-size-guide/",
-              "impressions": 7,
-              "position": 2.7
-            }
-          ]
-        }
-      },
-      "status": "covered",
-      "reason": "/prayer-mat-size-guide/ already ranks at position 2.7 for it"
     },
     {
       "targetQuery": "prayer mat standard size",
@@ -408,6 +436,55 @@
       "reason": "/prayer-mat-size-guide/ already ranks at position 3.8 for it"
     },
     {
+      "targetQuery": "prayer mat with knee support",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 5,
+          "clicks": 0,
+          "position": 23,
+          "urls": [
+            {
+              "page": "/orthopedic-prayer-mats/",
+              "impressions": 5,
+              "position": 23
+            }
+          ]
+        }
+      },
+      "status": "excluded",
+      "reason": "commercial query (judged by the classifier)"
+    },
+    {
+      "targetQuery": "thick prayer mat for knee pain",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 5,
+          "clicks": 0,
+          "position": 10.6,
+          "urls": [
+            {
+              "page": "/orthopedic-prayer-mats/",
+              "impressions": 4,
+              "position": 13
+            },
+            {
+              "page": "/prayer-mat-guide/",
+              "impressions": 1,
+              "position": 1
+            }
+          ]
+        }
+      },
+      "status": "covered",
+      "reason": "/prayer-mat-guide/ already ranks at position 1 for it"
+    },
+    {
       "targetQuery": "knee pain prayer mat",
       "supportingQueries": [],
       "source": "search-console",
@@ -422,33 +499,6 @@
               "page": "/orthopedic-prayer-mats/",
               "impressions": 4,
               "position": 15
-            }
-          ]
-        }
-      },
-      "status": "below-threshold",
-      "reason": "4 impressions; the threshold is 5"
-    },
-    {
-      "targetQuery": "thick prayer mat for knee pain",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 4,
-          "clicks": 0,
-          "position": 7,
-          "urls": [
-            {
-              "page": "/orthopedic-prayer-mats/",
-              "impressions": 3,
-              "position": 9
-            },
-            {
-              "page": "/prayer-mat-guide/",
-              "impressions": 1,
-              "position": 1
             }
           ]
         }
@@ -479,6 +529,33 @@
       "reason": "3 impressions; the threshold is 5"
     },
     {
+      "targetQuery": "orthomats",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 3,
+          "clicks": 0,
+          "position": 39.7,
+          "urls": [
+            {
+              "page": "/orthopedic-prayer-mats/",
+              "impressions": 2,
+              "position": 50
+            },
+            {
+              "page": "/prayer-mat-guide/",
+              "impressions": 1,
+              "position": 19
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "3 impressions; the threshold is 5"
+    },
+    {
       "targetQuery": "prayer mat size in cm",
       "supportingQueries": [],
       "source": "search-console",
@@ -493,28 +570,6 @@
               "page": "/prayer-mat-size-guide/",
               "impressions": 3,
               "position": 3.3
-            }
-          ]
-        }
-      },
-      "status": "below-threshold",
-      "reason": "3 impressions; the threshold is 5"
-    },
-    {
-      "targetQuery": "soft sujud prayer mat",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 3,
-          "clicks": 0,
-          "position": 16.3,
-          "urls": [
-            {
-              "page": "/",
-              "impressions": 3,
-              "position": 16.3
             }
           ]
         }
@@ -545,6 +600,50 @@
       "reason": "3 impressions; the threshold is 5"
     },
     {
+      "targetQuery": "what is soft prayer",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 3,
+          "clicks": 0,
+          "position": 7.7,
+          "urls": [
+            {
+              "page": "/prayer-mat-guide/",
+              "impressions": 3,
+              "position": 7.7
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "3 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "al sujood prayer mat",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 2,
+          "clicks": 0,
+          "position": 24,
+          "urls": [
+            {
+              "page": "/",
+              "impressions": 2,
+              "position": 24
+            }
+          ]
+        }
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
       "targetQuery": "how to wash a prayer mat",
       "supportingQueries": [],
       "source": "search-console",
@@ -567,7 +666,7 @@
       "reason": "2 impressions; the threshold is 5"
     },
     {
-      "targetQuery": "orthomats",
+      "targetQuery": "is it on amazon",
       "supportingQueries": [],
       "source": "search-console",
       "evidence": {
@@ -575,23 +674,89 @@
           "days": 90,
           "impressions": 2,
           "clicks": 0,
-          "position": 48.5,
+          "position": 3.5,
           "urls": [
             {
-              "page": "/orthopedic-prayer-mats/",
+              "page": "/",
               "impressions": 1,
-              "position": 78
+              "position": 2
             },
             {
-              "page": "/prayer-mat-guide/",
+              "page": "/products/rawdah-orthopedic/",
               "impressions": 1,
-              "position": 19
+              "position": 5
+            }
+          ]
+        }
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "luxury modern prayer mats",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 2,
+          "clicks": 0,
+          "position": 60.5,
+          "urls": [
+            {
+              "page": "/luxury-prayer-mats/",
+              "impressions": 2,
+              "position": 60.5
             }
           ]
         }
       },
       "status": "below-threshold",
       "reason": "2 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "luxury prayer mats",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 2,
+          "clicks": 0,
+          "position": 27,
+          "urls": [
+            {
+              "page": "/luxury-prayer-mats/",
+              "impressions": 2,
+              "position": 27
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "2 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "masjid corner at home",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 2,
+          "clicks": 0,
+          "position": 9.5,
+          "urls": [
+            {
+              "page": "/prayer-corner-at-home/",
+              "impressions": 2,
+              "position": 9.5
+            }
+          ]
+        }
+      },
+      "status": "excluded",
+      "reason": "mosque, institution or space planning"
     },
     {
       "targetQuery": "prayer mat for knees",
@@ -630,28 +795,6 @@
               "page": "/travel-prayer-mats/",
               "impressions": 2,
               "position": 8
-            }
-          ]
-        }
-      },
-      "status": "below-threshold",
-      "reason": "2 impressions; the threshold is 5"
-    },
-    {
-      "targetQuery": "prayer mat with knee support",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 2,
-          "clicks": 0,
-          "position": 31.5,
-          "urls": [
-            {
-              "page": "/orthopedic-prayer-mats/",
-              "impressions": 2,
-              "position": 31.5
             }
           ]
         }
@@ -729,6 +872,99 @@
       },
       "status": "excluded",
       "reason": "commercial query"
+    },
+    {
+      "targetQuery": "soft sujud prayer mat",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 2,
+          "clicks": 0,
+          "position": 8.5,
+          "urls": [
+            {
+              "page": "/",
+              "impressions": 2,
+              "position": 8.5
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "2 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "yes",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 2,
+          "clicks": 0,
+          "position": 8,
+          "urls": [
+            {
+              "page": "/products/rawdah-orthopedic/",
+              "impressions": 1,
+              "position": 11
+            },
+            {
+              "page": "/travel-prayer-mats/",
+              "impressions": 1,
+              "position": 5
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "2 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "i am 6 feet tall",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 1,
+          "position": 2,
+          "urls": [
+            {
+              "page": "/products/rawdah-orthopedic/",
+              "impressions": 1,
+              "position": 2
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "prayer mat ideas",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 1,
+          "position": 9,
+          "urls": [
+            {
+              "page": "/prayer-mat-ideas/",
+              "impressions": 1,
+              "position": 9
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
     },
     {
       "targetQuery": "anything else",
@@ -907,6 +1143,28 @@
       "reason": "1 impressions; the threshold is 5"
     },
     {
+      "targetQuery": "how to pray floor",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 9,
+          "urls": [
+            {
+              "page": "/non-slip-prayer-mats/",
+              "impressions": 1,
+              "position": 9
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
       "targetQuery": "how to wash prayer mat in washing machine",
       "supportingQueries": [],
       "source": "search-console",
@@ -1039,6 +1297,50 @@
       "reason": "1 impressions; the threshold is 5"
     },
     {
+      "targetQuery": "luxurious prayer mat",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 40,
+          "urls": [
+            {
+              "page": "/luxury-prayer-mats/",
+              "impressions": 1,
+              "position": 40
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "luxury prayer mat",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 30,
+          "urls": [
+            {
+              "page": "/luxury-prayer-mats/",
+              "impressions": 1,
+              "position": 30
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
       "targetQuery": "mat",
       "supportingQueries": [],
       "source": "search-console",
@@ -1083,28 +1385,6 @@
       "reason": "1 impressions; the threshold is 5"
     },
     {
-      "targetQuery": "orthopedic mats",
-      "supportingQueries": [],
-      "source": "search-console",
-      "evidence": {
-        "searchConsole": {
-          "days": 90,
-          "impressions": 1,
-          "clicks": 0,
-          "position": 26,
-          "urls": [
-            {
-              "page": "/orthopedic-prayer-mats/",
-              "impressions": 1,
-              "position": 26
-            }
-          ]
-        }
-      },
-      "status": "below-threshold",
-      "reason": "1 impressions; the threshold is 5"
-    },
-    {
       "targetQuery": "orthopédique",
       "supportingQueries": [],
       "source": "search-console",
@@ -1119,6 +1399,28 @@
               "page": "/orthopedic-prayer-mats/",
               "impressions": 1,
               "position": 4
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "padded prayer mat",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 2,
+          "urls": [
+            {
+              "page": "/prayer-mat-guide/",
+              "impressions": 1,
+              "position": 2
             }
           ]
         }
@@ -1207,6 +1509,50 @@
               "page": "/prayer-mat-size-guide/",
               "impressions": 1,
               "position": 4
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "prayer cushions",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 1,
+          "urls": [
+            {
+              "page": "/prayer-mat-guide/",
+              "impressions": 1,
+              "position": 1
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
+      "targetQuery": "prayer mat designs",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 46,
+          "urls": [
+            {
+              "page": "/prayer-mat-ideas/",
+              "impressions": 1,
+              "position": 46
             }
           ]
         }
@@ -1413,6 +1759,28 @@
       "reason": "mosque, institution or space planning"
     },
     {
+      "targetQuery": "sujud mate",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 10,
+          "urls": [
+            {
+              "page": "/",
+              "impressions": 1,
+              "position": 10
+            }
+          ]
+        }
+      },
+      "status": "below-threshold",
+      "reason": "1 impressions; the threshold is 5"
+    },
+    {
       "targetQuery": "travel prayer mat waterproof",
       "supportingQueries": [],
       "source": "search-console",
@@ -1501,6 +1869,50 @@
       "reason": "1 impressions; the threshold is 5"
     },
     {
+      "targetQuery": "where can i buy this",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 2,
+          "urls": [
+            {
+              "page": "/products/rawdah-orthopedic/",
+              "impressions": 1,
+              "position": 2
+            }
+          ]
+        }
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "where to buy those",
+      "supportingQueries": [],
+      "source": "search-console",
+      "evidence": {
+        "searchConsole": {
+          "days": 90,
+          "impressions": 1,
+          "clicks": 0,
+          "position": 9,
+          "urls": [
+            {
+              "page": "/",
+              "impressions": 1,
+              "position": 9
+            }
+          ]
+        }
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
       "targetQuery": "ya",
       "supportingQueries": [],
       "source": "search-console",
@@ -1523,7 +1935,7 @@
       "reason": "1 impressions; the threshold is 5"
     },
     {
-      "targetQuery": "yes",
+      "targetQuery": "коврик для молитвы мусульман",
       "supportingQueries": [],
       "source": "search-console",
       "evidence": {
@@ -1531,12 +1943,12 @@
           "days": 90,
           "impressions": 1,
           "clicks": 0,
-          "position": 5,
+          "position": 3,
           "urls": [
             {
-              "page": "/travel-prayer-mats/",
+              "page": "/prayer-mat-guide/",
               "impressions": 1,
-              "position": 5
+              "position": 3
             }
           ]
         }
@@ -1685,7 +2097,7 @@
           "wool prayer mat",
           "prayer mat with comfort",
           "orthopaedic prayer mat",
-          "travel prayer mat",
+          "prayer mat with knee support",
           "prayer mat gift ideas",
           "types of prayer mat",
           "lightweight mat for travel prayer mat"
@@ -1695,6 +2107,22 @@
       "reason": "/types-of-prayer-mats/ is already about this (100% of topic words shared)"
     },
     {
+      "targetQuery": "orthopedic prayer mat with knee support",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "orthopedic prayer mat",
+          "orthopaedic prayer mat",
+          "orthopedic prayer rug",
+          "prayer mat with knee support",
+          "orthopedic prayer mats"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query (judged by the classifier)"
+    },
+    {
       "targetQuery": "prayer mat rules",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -1702,7 +2130,7 @@
         "seeds": [
           "prayer mat with comfort",
           "prayer mat standard size",
-          "soft sujud prayer mat",
+          "prayer mat with knee support",
           "prayer mat gift ideas",
           "lightweight mat for travel prayer mat"
         ]
@@ -1786,21 +2214,6 @@
       "reason": "commercial query"
     },
     {
-      "targetQuery": "orthopedic prayer mat with knee support",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "orthopedic prayer mat",
-          "orthopaedic prayer mat",
-          "orthopedic prayer rug",
-          "orthopedic prayer mats"
-        ]
-      },
-      "status": "excluded",
-      "reason": "commercial query (judged by the classifier)"
-    },
-    {
       "targetQuery": "orthopedic prayer rug memory foam",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -1826,7 +2239,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer rug size",
@@ -1840,7 +2253,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer matt size",
@@ -1854,7 +2267,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "sheep wool prayer mat",
@@ -1905,8 +2318,8 @@
           "thick prayer mat for knee pain"
         ]
       },
-      "status": "duplicate",
-      "reason": "same question as \"prayer mat for knee pain\""
+      "status": "excluded",
+      "reason": "commercial query (judged by the classifier)"
     },
     {
       "targetQuery": "prayer mat with instructions",
@@ -1920,19 +2333,6 @@
       },
       "status": "excluded",
       "reason": "commercial query (judged by the classifier)"
-    },
-    {
-      "targetQuery": "prayer mat ideas",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "prayer mat with comfort",
-          "prayer mat gift ideas"
-        ]
-      },
-      "status": "covered",
-      "reason": "/prayer-mat-ideas/ is already about this (100% of topic words shared)"
     },
     {
       "targetQuery": "prayer mat size in mosque",
@@ -1958,7 +2358,21 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
+    },
+    {
+      "targetQuery": "prayer rug meaning",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "wool prayer rug",
+          "prayer rugs"
+        ]
+      },
+      "status": "in-review",
+      "angle": "Explains what a prayer rug is, what it is used for, and what its common design features such as the arch represent.",
+      "reason": "pull request opened on 2026-12-18 for /prayer-rug-meaning/"
     },
     {
       "targetQuery": "can you wash a prayer rug in. the washing machine",
@@ -2039,21 +2453,14 @@
       "reason": "commercial query"
     },
     {
-      "targetQuery": "travel prayer mat amazon",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "travel prayer mat",
-          "travel prayer mats"
-        ]
-      },
-      "status": "excluded",
-      "reason": "commercial query"
-    },
-    {
       "targetQuery": "standard muslim prayer mat size",
-      "supportingQueries": [],
+      "supportingQueries": [
+        "prayer mat size in inches",
+        "prayer rug size",
+        "prayer matt size",
+        "prayer mat size in mm",
+        "muslim prayer mat size"
+      ],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2061,18 +2468,12 @@
           "standard prayer mat size"
         ]
       },
-      "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "status": "candidate",
+      "angle": "Covers typical prayer mat dimensions in centimetres, millimetres and inches, and how to choose a size that suits the user's height and use, such as home, travel or children."
     },
     {
       "targetQuery": "muslim prayer mat size",
-      "supportingQueries": [
-        "prayer mat size in inches",
-        "prayer rug size",
-        "prayer matt size",
-        "prayer mat size in mm",
-        "standard muslim prayer mat size"
-      ],
+      "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2080,106 +2481,8 @@
           "standard prayer mat size"
         ]
       },
-      "status": "covered",
-      "angle": "Gives common prayer mat dimensions in centimetres, millimetres and inches and helps choose a size based on the user's height and use.",
-      "reason": "intent overlap of 95 with /prayer-mat-size-guide/: Dedicated prayer mat size guide giving dimensions in cm and inches answers the same question."
-    },
-    {
-      "targetQuery": "do you need a prayer mat to pray",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "soft sujud prayer mat",
-          "how to choose a prayer mat"
-        ]
-      },
-      "status": "excluded",
-      "reason": "request for a religious ruling (judged by the classifier)"
-    },
-    {
-      "targetQuery": "do u need a prayer mat to pray",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "soft sujud prayer mat",
-          "how to choose a prayer mat"
-        ]
-      },
-      "status": "excluded",
-      "reason": "request for a religious ruling (judged by the classifier)"
-    },
-    {
-      "targetQuery": "how to wash a prayer rug",
-      "supportingQueries": [
-        "how to wash muslim prayer mat"
-      ],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat",
-          "how to clean a prayer mat"
-        ]
-      },
-      "status": "covered",
-      "angle": "Step-by-step guide to washing a prayer rug by hand or machine, including water temperature, detergent and drying without damaging the pile or backing.",
-      "reason": "intent overlap of 88 with /how-to-clean-a-prayer-mat/: Cleaning a prayer mat across materials is essentially the same question as washing a prayer rug, so a new page would compete directly."
-    },
-    {
-      "targetQuery": "how to wash foam prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat",
-          "how to clean a prayer mat"
-        ]
-      },
-      "status": "covered",
-      "angle": "Explains how to wash a foam-padded prayer mat without damaging the foam, including hand washing, surface cleaning and thorough drying.",
-      "reason": "intent overlap of 72 (median of 65 / 72 / 75) with /how-to-clean-a-prayer-mat/: This cleaning guide explicitly covers foam mats, so a dedicated foam-washing page would largely compete with it, though it may lack depth on drying foam."
-    },
-    {
-      "targetQuery": "how to wash muslim prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat",
-          "how to clean a prayer mat"
-        ]
-      },
       "status": "duplicate",
-      "reason": "same question as \"how to wash a prayer rug\""
-    },
-    {
-      "targetQuery": "how to wash thick prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat",
-          "how to clean a prayer mat"
-        ]
-      },
-      "status": "in-review",
-      "angle": "Explains how to wash a thick or heavily padded prayer mat, handling its weight and bulk and ensuring it dries fully inside.",
-      "reason": "pull request opened on 2026-12-10 for /how-to-wash-a-thick-prayer-mat/"
-    },
-    {
-      "targetQuery": "how to clean a prayer rug",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat",
-          "how to clean a prayer mat"
-        ]
-      },
-      "status": "covered",
-      "angle": "Covers routine cleaning of a prayer rug: shaking out, vacuuming, spot-cleaning stains and drying, by material.",
-      "reason": "intent overlap of 95 with /how-to-clean-a-prayer-mat/: Prayer rug and prayer mat are the same item, so this already answers how to clean one including routine care."
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer rugs near me",
@@ -2214,6 +2517,18 @@
       "evidence": {
         "seeds": [
           "orthopedic prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "what is a prayer mat used for",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "wool prayer mat"
         ]
       },
       "status": "below-threshold",
@@ -2274,18 +2589,6 @@
       "evidence": {
         "seeds": [
           "cushioned knee prayer mat"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "what is a prayer mat used for",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "wool prayer mat"
         ]
       },
       "status": "below-threshold",
@@ -2424,18 +2727,6 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "prayer mat size muslim",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "prayer mat size"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
       "targetQuery": "islamika orthopedic prayer rug",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -2448,12 +2739,12 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "islamika orthopedic prayer rug memory foam muslim prayer mat",
+      "targetQuery": "prayer mat size muslim",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
-          "orthopedic memory foam prayer mat"
+          "prayer mat size"
         ]
       },
       "status": "below-threshold",
@@ -2472,36 +2763,12 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "prayer rug meaning",
+      "targetQuery": "islamika orthopedic prayer rug memory foam muslim prayer mat",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
-          "wool prayer rug"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "can you put prayer mat in washing machine",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "can you wash prayer mat in washing machine"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "can you wash prayer mats",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "can you wash prayer mat in washing machine"
+          "orthopedic memory foam prayer mat"
         ]
       },
       "status": "below-threshold",
@@ -2514,6 +2781,42 @@
       "evidence": {
         "seeds": [
           "can you wash prayer mat in washing machine"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "sujood prayer mat",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "sujood mat"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "prayer rug dimensions",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat dimensions"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat length",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat dimensions"
         ]
       },
       "status": "below-threshold",
@@ -2542,6 +2845,30 @@
       },
       "status": "below-threshold",
       "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "travel prayer mat for umrah",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "travel prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "travel prayer mat price in bangladesh",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "travel prayer mat"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query"
     },
     {
       "targetQuery": "prayer mat islam",
@@ -2652,36 +2979,84 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "prayer rug dimensions",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "prayer mat dimensions"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "prayer mat length",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "prayer mat dimensions"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
       "targetQuery": "prayer rug standard size",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
           "prayer mat standard size"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat with knee support amazon",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat with knee support"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "prayer mat with knee support pakistan",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat with knee support"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "prayer rug with knee support",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat with knee support"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "ergonomic prayer mat with knee support",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat with knee support"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "muslim prayer mat with knee support",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat with knee support"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "padded prayer mat with knee support",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat with knee support"
         ]
       },
       "status": "below-threshold",
@@ -2820,42 +3195,6 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "soft sujud prayer mat amazon",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "soft sujud prayer mat"
-        ]
-      },
-      "status": "excluded",
-      "reason": "commercial query"
-    },
-    {
-      "targetQuery": "is it compulsory to pray on a prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "soft sujud prayer mat"
-        ]
-      },
-      "status": "excluded",
-      "reason": "request for a religious ruling"
-    },
-    {
-      "targetQuery": "do you need a prayer mat to pray islam",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "soft sujud prayer mat"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
       "targetQuery": "standard prayer rug size",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -2892,55 +3231,31 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "how to wash prayer mat islam",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "how to wash padded prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "how often to wash prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "how to wash memory foam prayer mat",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "how to wash a prayer mat"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
       "targetQuery": "how to set up prayer mat",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to choose a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "do you need a prayer mat to pray",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to choose a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "do u need a prayer mat to pray",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
@@ -2965,6 +3280,18 @@
     },
     {
       "targetQuery": "travel prayer mats bulk",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "travel prayer mats"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "travel prayer mat amazon",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
@@ -3240,6 +3567,18 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
+      "targetQuery": "how to clean a prayer rug",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to clean a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
       "targetQuery": "how to clean prayer mat islam",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -3264,7 +3603,55 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
+      "targetQuery": "how to wash a prayer rug",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to clean a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
       "targetQuery": "how to clean a muslim prayer rug",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to clean a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "how to wash foam prayer mat",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to clean a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "how to wash muslim prayer mat",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "how to clean a prayer mat"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "how to wash thick prayer mat",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
@@ -3348,18 +3735,6 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
-      "targetQuery": "prayer rugs for muslims",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "prayer rugs"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
       "targetQuery": "prayer rugs for christians",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -3396,7 +3771,7 @@
       "reason": "commercial query"
     },
     {
-      "targetQuery": "prayer rugs at 9 11 memorial",
+      "targetQuery": "prayer rugs for muslims",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
@@ -3816,6 +4191,114 @@
       "reason": "1 seed phrases; the threshold is 2"
     },
     {
+      "targetQuery": "prayer mat storage ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat design ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "handmade prayer mat ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat snap ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat storage ideas ikea",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "excluded",
+      "reason": "commercial query"
+    },
+    {
+      "targetQuery": "travel prayer mat ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat drawing ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat holder ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
+      "targetQuery": "prayer mat stand ideas",
+      "supportingQueries": [],
+      "source": "autocomplete",
+      "evidence": {
+        "seeds": [
+          "prayer mat ideas"
+        ]
+      },
+      "status": "below-threshold",
+      "reason": "1 seed phrases; the threshold is 2"
+    },
+    {
       "targetQuery": "lightweight travel prayer mat",
       "supportingQueries": [],
       "source": "autocomplete",
@@ -3937,18 +4420,6 @@
     },
     {
       "targetQuery": "prayer rug in arabic",
-      "supportingQueries": [],
-      "source": "autocomplete",
-      "evidence": {
-        "seeds": [
-          "prayer rug"
-        ]
-      },
-      "status": "below-threshold",
-      "reason": "1 seed phrases; the threshold is 2"
-    },
-    {
-      "targetQuery": "prayer rug name",
       "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
@@ -4549,6 +5020,36 @@
       "reason": "commercial query"
     },
     {
+      "targetQuery": "towel vs padded prayer mat",
+      "supportingQueries": [],
+      "source": "competitor",
+      "evidence": {
+        "competitors": [
+          {
+            "site": "sajada.com",
+            "url": "https://sajada.com/pages/towel-vs-padded-prayer-mat"
+          }
+        ]
+      },
+      "status": "candidate",
+      "angle": "Compares thin towel-style and padded prayer mats on comfort, portability, washing and drying, and which suits different users."
+    },
+    {
+      "targetQuery": "ramadan",
+      "supportingQueries": [],
+      "source": "competitor",
+      "evidence": {
+        "competitors": [
+          {
+            "site": "sajada.com",
+            "url": "https://sajada.com/pages/ramadan"
+          }
+        ]
+      },
+      "status": "excluded",
+      "reason": "not about Muslim prayer mats"
+    },
+    {
       "targetQuery": "mihrab shaped prayer mat",
       "supportingQueries": [],
       "source": "competitor",
@@ -4742,6 +5243,21 @@
       },
       "status": "excluded",
       "reason": "commercial query (judged by the classifier)"
+    },
+    {
+      "targetQuery": "prayer dress",
+      "supportingQueries": [],
+      "source": "competitor",
+      "evidence": {
+        "competitors": [
+          {
+            "site": "sajada.com",
+            "url": "https://sajada.com/collections/prayer-dress"
+          }
+        ]
+      },
+      "status": "excluded",
+      "reason": "not about Muslim prayer mats"
     },
     {
       "targetQuery": "best comfortable prayer mat",
