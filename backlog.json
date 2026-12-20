@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-19T06:02:16.904Z",
+  "builtAt": "2026-12-20T06:00:37.777Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -288,7 +288,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which prayer mat materials can go in a washing machine, which settings and detergents to use, and when to hand wash or spot clean instead.",
+      "angle": "Explains which prayer mat materials can safely go in a washing machine, and covers settings, temperature, drying and when to hand-wash or spot-clean instead.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
@@ -2371,7 +2371,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Explains what a prayer rug is, what it is used for, and what its common design elements like the mihrab arch represent.",
+      "angle": "Explains what a prayer rug is, what it is used for, and what common design elements such as the arch motif represent.",
       "reason": "pull request opened on 2026-12-18 for /prayer-rug-meaning/"
     },
     {
@@ -2469,7 +2469,7 @@
         ]
       },
       "status": "covered",
-      "angle": "Covers typical prayer mat dimensions in centimetres, millimetres and inches, how size varies by type (adult, kids, travel), and how to pick a size for your height.",
+      "angle": "Covers the typical dimensions of adult, child and travel prayer mats in centimetres, millimetres and inches, and how to choose a size based on your height.",
       "reason": "intent overlap of 95 with /prayer-mat-size-guide/: A dedicated size guide with dimensions in cm and inches, which answers the same question."
     },
     {
@@ -5033,8 +5033,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Compares thin towel-style and padded prayer mats on comfort, portability, washing, drying and durability to help readers choose.",
-      "reason": "pull request opened on 2026-12-19 for /towel-vs-padded-prayer-mat/"
+      "reason": "an open pull request already covers it: New page: Towel vs padded prayer mat"
     },
     {
       "targetQuery": "ramadan",
