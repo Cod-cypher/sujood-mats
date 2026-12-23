@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-22T06:00:49.564Z",
+  "builtAt": "2026-12-23T06:00:49.197Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -288,7 +288,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which prayer mat materials can go in a washing machine, which settings and detergents to use, and when hand washing or spot cleaning is safer.",
+      "angle": "Explains which prayer mat materials can go in a washing machine, which settings to use, and when hand washing or spot cleaning is safer.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
@@ -2239,7 +2239,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer rug size",
@@ -2253,7 +2253,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer matt size",
@@ -2267,7 +2267,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "sheep wool prayer mat",
@@ -2318,9 +2318,8 @@
           "thick prayer mat for knee pain"
         ]
       },
-      "status": "covered",
-      "angle": "Explains how padding thickness, foam type and firmness affect knee comfort, and what to look for when choosing a cushioned prayer mat for sore knees.",
-      "reason": "intent overlap of 92 with /orthopedic-prayer-mats/: Orthopedic mats for knee and joint pain answer the same searcher need of choosing a cushioned mat for sore knees."
+      "status": "excluded",
+      "reason": "commercial query (judged by the classifier)"
     },
     {
       "targetQuery": "prayer mat with instructions",
@@ -2359,7 +2358,7 @@
         ]
       },
       "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer rug meaning",
@@ -2372,7 +2371,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Explains what a prayer rug is, what it is used for, and what its common design features such as the mihrab arch represent.",
+      "angle": "Explains what a prayer rug is, what it is used for, and what its common design features such as the arch represent.",
       "reason": "pull request opened on 2026-12-18 for /prayer-rug-meaning/"
     },
     {
@@ -2455,7 +2454,13 @@
     },
     {
       "targetQuery": "standard muslim prayer mat size",
-      "supportingQueries": [],
+      "supportingQueries": [
+        "prayer mat size in inches",
+        "prayer rug size",
+        "prayer matt size",
+        "prayer mat size in mm",
+        "muslim prayer mat size"
+      ],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2463,18 +2468,13 @@
           "standard prayer mat size"
         ]
       },
-      "status": "duplicate",
-      "reason": "same question as \"muslim prayer mat size\""
+      "status": "covered",
+      "angle": "Covers the typical dimensions of adult, kids and travel prayer mats in inches, centimetres and millimetres, and how to choose a size for your height.",
+      "reason": "intent overlap of 95 with /prayer-mat-size-guide/: Dedicated prayer mat size guide with dimensions in cm and inches answers the same question."
     },
     {
       "targetQuery": "muslim prayer mat size",
-      "supportingQueries": [
-        "prayer mat size in inches",
-        "prayer rug size",
-        "prayer matt size",
-        "prayer mat size in mm",
-        "standard muslim prayer mat size"
-      ],
+      "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2482,9 +2482,8 @@
           "standard prayer mat size"
         ]
       },
-      "status": "covered",
-      "angle": "Covers the common sizes of personal and travel prayer mats in cm, mm and inches, and how to choose a size based on the user's height and where the mat will be used.",
-      "reason": "intent overlap of 95 with /prayer-mat-size-guide/: Dedicated prayer mat size guide with dimensions in cm and inches answers the same question."
+      "status": "duplicate",
+      "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
       "targetQuery": "prayer rugs near me",
