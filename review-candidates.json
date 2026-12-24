@@ -1,1 +1,43 @@
-[]
+[
+  {
+    "path": "/orthopedic-prayer-mats/",
+    "reason": "Performance review 2026-12-24: 426 impressions at average position 15.7 in the last 90 days: positions 8 to 20 are within reach of the first page.",
+    "queries": [
+      {
+        "query": "orthopedic prayer mat",
+        "impressions": 258,
+        "clicks": 6,
+        "position": 11.2,
+        "days": 90
+      },
+      {
+        "query": "cushioned knee prayer mat",
+        "impressions": 51,
+        "clicks": 0,
+        "position": 34.4,
+        "days": 90
+      },
+      {
+        "query": "prayer mat for knee pain",
+        "impressions": 32,
+        "clicks": 2,
+        "position": 9.8,
+        "days": 90
+      },
+      {
+        "query": "prayer mat with comfort",
+        "impressions": 26,
+        "clicks": 0,
+        "position": 36.8,
+        "days": 90
+      },
+      {
+        "query": "orthopaedic prayer mat",
+        "impressions": 14,
+        "clicks": 0,
+        "position": 10.6,
+        "days": 90
+      }
+    ]
+  }
+]
