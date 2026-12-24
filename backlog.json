@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-23T06:00:49.197Z",
+  "builtAt": "2026-12-24T06:00:38.415Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -288,7 +288,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which prayer mat materials can go in a washing machine, which settings to use, and when hand washing or spot cleaning is safer.",
+      "angle": "Explains which prayer mat materials can go in a washing machine, which settings and detergents to use, and when hand-washing or spot-cleaning is safer.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
@@ -2371,7 +2371,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Explains what a prayer rug is, what it is used for, and what its common design features such as the arch represent.",
+      "angle": "Explains what a prayer rug is, what it is used for, and what its common design elements such as the arch represent.",
       "reason": "pull request opened on 2026-12-18 for /prayer-rug-meaning/"
     },
     {
@@ -2469,7 +2469,7 @@
         ]
       },
       "status": "covered",
-      "angle": "Covers the typical dimensions of adult, kids and travel prayer mats in inches, centimetres and millimetres, and how to choose a size for your height.",
+      "angle": "Gives the typical dimensions of personal prayer mats in inches, centimetres and millimetres, and helps readers choose a size that suits their height and use.",
       "reason": "intent overlap of 95 with /prayer-mat-size-guide/: Dedicated prayer mat size guide with dimensions in cm and inches answers the same question."
     },
     {
