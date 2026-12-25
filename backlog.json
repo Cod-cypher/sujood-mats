@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-24T06:00:38.415Z",
+  "builtAt": "2026-12-25T04:31:45.922Z",
   "items": [
     {
       "targetQuery": "orthopedic prayer mat",
@@ -288,7 +288,7 @@
         }
       },
       "status": "update-candidate",
-      "angle": "Explains which prayer mat materials can go in a washing machine, which settings and detergents to use, and when hand-washing or spot-cleaning is safer.",
+      "angle": "How to tell from the material, backing and care label whether a prayer mat can be machine washed, which settings to use, how to dry it, and when to hand wash or spot clean instead.",
       "reason": "intent overlap of 72 (median of 78 / 72 / 72) with /how-to-clean-a-prayer-mat/: Covers cleaning by material, including wool, silk, velvet and foam, which almost certainly addresses machine washing versus hand washing, so a new page would largely compete with it. Improve /how-to-clean-a-prayer-mat/ for \"can you wash prayer mat in washing machine\": 9 impressions, 0 clicks, average position 10.3 over 90 days.",
       "updates": "/how-to-clean-a-prayer-mat/"
     },
@@ -2239,6 +2239,7 @@
         ]
       },
       "status": "duplicate",
+      "angle": "The usual length and width of a one-person prayer mat given in inches, with how to check that a mat suits your height.",
       "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
@@ -2253,6 +2254,7 @@
         ]
       },
       "status": "duplicate",
+      "angle": "The usual dimensions of a one-person prayer rug and how to choose a size that fits your body and space.",
       "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
@@ -2267,6 +2269,7 @@
         ]
       },
       "status": "duplicate",
+      "angle": "The usual dimensions of a one-person prayer mat and how to choose a size that fits your body and space.",
       "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
@@ -2358,6 +2361,7 @@
         ]
       },
       "status": "duplicate",
+      "angle": "The usual length and width of a one-person prayer mat given in millimetres, with how to check that a mat suits your height.",
       "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
@@ -2371,7 +2375,7 @@
         ]
       },
       "status": "in-review",
-      "angle": "Explains what a prayer rug is, what it is used for, and what its common design elements such as the arch represent.",
+      "angle": "What a Muslim prayer rug is, what it is used for, the other names it goes by such as sajada, and what common design features like the mihrab arch represent.",
       "reason": "pull request opened on 2026-12-18 for /prayer-rug-meaning/"
     },
     {
@@ -2385,6 +2389,7 @@
         ]
       },
       "status": "duplicate",
+      "angle": "Whether a prayer rug can go in the washing machine, depending on its material and backing, and how to wash and dry it safely.",
       "reason": "same question as \"can you wash prayer mat in washing machine\""
     },
     {
@@ -2469,7 +2474,7 @@
         ]
       },
       "status": "covered",
-      "angle": "Gives the typical dimensions of personal prayer mats in inches, centimetres and millimetres, and helps readers choose a size that suits their height and use.",
+      "angle": "The usual length and width of a one-person prayer mat in centimetres, millimetres and inches, how travel, children's and larger mats differ, and how to measure which size suits your height.",
       "reason": "intent overlap of 95 with /prayer-mat-size-guide/: Dedicated prayer mat size guide with dimensions in cm and inches answers the same question."
     },
     {
@@ -2483,6 +2488,7 @@
         ]
       },
       "status": "duplicate",
+      "angle": "The usual dimensions of a one-person Muslim prayer mat and how to choose a size that fits your body and space.",
       "reason": "same question as \"standard muslim prayer mat size\""
     },
     {
