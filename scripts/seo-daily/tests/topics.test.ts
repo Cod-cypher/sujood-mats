@@ -287,3 +287,12 @@ test("a topic that overlaps an open pull request waits for that review", () => {
 test("the per-URL rule also names the page to improve", () => {
   assert.equal(find(built(), "orthopedic prayer mat").updates, "/orthopedic-prayer-mats/");
 });
+
+test("autocomplete seeds include questions and following words, beyond our own pages", async () => {
+  const { autocompleteSeeds, discoverySeeds } = await import("../research");
+  const discovery = discoverySeeds();
+  for (const seed of ["how to prayer mat", "how to a prayer mat", "prayer mat for", "prayer rug with", "what a prayer rug"]) assert.ok(discovery.includes(seed), seed);
+  const seeds = autocompleteSeeds(["Prayer Mat For", "wool prayer mat"]);
+  assert.ok(discovery.every((seed) => seeds.includes(seed)));
+  assert.equal(new Set(seeds).size, seeds.length, "no seed is asked twice");
+});

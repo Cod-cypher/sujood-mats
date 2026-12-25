@@ -1,3 +1,16 @@
 # Optional. One topic per line; a line here is written before anything the search data
 # suggests. Lines starting with # are ignored. This file can stay empty: the backlog is
 # built automatically from Search Console, autocomplete and competitor sitemaps.
+
+# Added 2026-12-25 from a wide autocomplete sweep (US and UK). Each one cleared the
+# classifier and the overlap check against the pages and open pull requests of that day.
+how to store a prayer mat
+how to fold a prayer mat
+what is a prayer mat called
+what is an interactive prayer mat
+prayer mat vs prayer rug
+how does a prayer mat with a compass work
+what is a prayer mat with a backrest
+prayer mat colours
+how much does a prayer mat weigh
+what is a double prayer mat

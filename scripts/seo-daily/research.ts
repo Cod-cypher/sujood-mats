@@ -253,8 +253,24 @@ const ABOUT_MATS = /prayer (mat|rug)|janamaz|jai ?namaz|sajjad|sajad|sejad|musal
 export function autocompleteSeeds(searchConsoleQueries: string[]): string[] {
   const types = PRODUCTS.flatMap((p) => [p.tagline, p.name.replace(/^The /, "")]).map((t) => `${t} prayer mat`);
   const categories = SEO_PAGES.filter((p) => p.schema !== "product" && p.path !== "/guides/").map((p) => p.cardTitle);
-  const seeds = [...searchConsoleQueries.slice(0, MAX_SEARCH_CONSOLE_SEEDS), ...categories, ...types, "prayer mat", "prayer rug"];
+  const seeds = [...searchConsoleQueries.slice(0, MAX_SEARCH_CONSOLE_SEEDS), ...categories, ...types, "prayer mat", "prayer rug", ...discoverySeeds()];
   return [...new Set(seeds.map((x) => x.toLowerCase().trim()).filter(Boolean))];
+}
+
+const QUESTION_WORDS = ["how to", "how", "why", "what", "which", "can", "do", "is"];
+const FOLLOWING_WORDS = ["for", "with", "without", "vs", "or", "and", "in", "to", "that", "like"];
+
+/**
+ * Seeds that reach past what the site already covers. The seeds above start from our own
+ * pages and rankings, so they mostly find topics we have written. These ask the questions
+ * people begin with ("how to ... prayer mat") and the words they put after the name
+ * ("prayer mat for ..."), which is where topics with no page yet turn up.
+ */
+export function discoverySeeds(): string[] {
+  return ["prayer mat", "prayer rug"].flatMap((name) => [
+    ...QUESTION_WORDS.flatMap((q) => [`${q} ${name}`, `${q} a ${name}`]),
+    ...FOLLOWING_WORDS.map((w) => `${name} ${w}`),
+  ]);
 }
 
 async function autocomplete(seeds: string[]): Promise<Evidence["suggestions"]> {
