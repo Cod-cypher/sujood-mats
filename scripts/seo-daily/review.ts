@@ -47,6 +47,7 @@ import { articleText } from "./evaluate";
 import type { QueryEvidence, RecordedCandidate } from "./refresh";
 import { defaultKeyFile, inspectUrl, searchConsoleSession, searchRows, type PerformanceRow } from "./research";
 import { stateFile } from "./state";
+import { structured } from "./structured";
 import { overlap, runChecks } from "./validate";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -278,7 +279,7 @@ const TitleSchema = z.object({
 });
 
 async function newTitle(client: Anthropic, page: GeneratedPageContent, m: PageMetrics, problems: string[]) {
-  const response = await client.beta.messages.parse({
+  return structured("the title rewrite", () => client.beta.messages.parse({
     model: MODEL,
     max_tokens: 8000,
     betas: ["server-side-fallback-2026-07-01"],
@@ -299,9 +300,7 @@ ${problems.length ? `\nYour previous answer had these problems; fix them:\n${pro
       },
     ],
     output_config: { effort: "medium", format: betaZodOutputFormat(TitleSchema) },
-  });
-  if (!response.parsed_output) throw new Error("the title rewrite did not match the schema");
-  return response.parsed_output;
+  }));
 }
 
 const readPage = (slug: string): GeneratedPageContent => JSON.parse(readFileSync(path.join(GENERATED_DIR, `${slug}.json`), "utf8"));

@@ -26,6 +26,7 @@ import { z } from "zod";
 
 import { CONFIG } from "./config";
 import type { Evidence } from "./research";
+import { structured } from "./structured";
 import { overlap } from "./validate";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -172,7 +173,8 @@ export function searchConsoleVerdict(
 /** Lines of the manual topics file, without comments and blanks. */
 export function manualTopics(text: string): string[] {
   return text
-    .split("\n")
+    // A file saved on Windows ends its lines with \r\n.
+    .split(/\r?\n/)
     .map((line) => line.replace(/#.*$/, "").trim())
     .filter(Boolean);
 }
@@ -309,7 +311,7 @@ For each query choose one intent:
 When two queries in the list ask the same question, mark the weaker one as sameAs the stronger, so they become one topic. Only do this for the same question, not for related questions.`;
 
 export async function classify(client: Anthropic, queries: string[]) {
-  const response = await client.beta.messages.parse({
+  const output = await structured("the classification", () => client.beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
@@ -317,10 +319,8 @@ export async function classify(client: Anthropic, queries: string[]) {
     system: CLASSIFY_SYSTEM,
     messages: [{ role: "user", content: `Queries, one per line:\n${queries.join("\n")}` }],
     output_config: { effort: "medium", format: betaZodOutputFormat(ClassificationSchema) },
-  });
-  if (response.stop_reason === "refusal") throw new Error(`the classifier declined (${response.stop_details?.category ?? "no category given"})`);
-  if (!response.parsed_output) throw new Error("the classification did not match the schema");
-  return response.parsed_output.items;
+  }));
+  return output.items;
 }
 
 const INTENT_EXCLUSION: Record<string, Exclusion> = {
