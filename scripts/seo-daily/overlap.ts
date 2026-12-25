@@ -14,6 +14,7 @@ import { z } from "zod";
 
 import { CONFIG } from "./config";
 import type { OverlapReport } from "./report";
+import { structured } from "./structured";
 import type { BacklogItem, KnownPage } from "./topics";
 
 const MODEL = process.env.SEO_MODEL || "claude-opus-5-5";
@@ -81,7 +82,7 @@ export async function intentOverlap(client: Anthropic, item: BacklogItem, pages:
 
 async function scoreOnce(client: Anthropic, item: BacklogItem, pages: KnownPage[]): Promise<Score[]> {
   const label = (p: KnownPage) => (p.kind === "open pull request" ? `(open pull request) ${p.title}` : p.path);
-  const response = await client.beta.messages.parse({
+  const output = await structured("the overlap check", () => client.beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
@@ -100,11 +101,9 @@ ${pages.map((p) => `${label(p)} | ${p.title} | ${p.h1} | ${p.targetQuery ?? "-"}
       },
     ],
     output_config: { effort: "medium", format: betaZodOutputFormat(OverlapSchema) },
-  });
-  if (response.stop_reason === "refusal") throw new Error(`the overlap check declined (${response.stop_details?.category ?? "no category given"})`);
-  if (!response.parsed_output) throw new Error("the overlap check did not match the schema");
+  }));
   const known = new Set(pages.map(label));
-  return response.parsed_output.pages
+  return output.pages
     .filter((p) => known.has(p.path))
     .map((p) => ({ ...p, similarity: Math.max(0, Math.min(100, Math.round(p.similarity))) }))
     .sort((a, b) => b.similarity - a.similarity);

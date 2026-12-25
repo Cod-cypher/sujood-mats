@@ -19,6 +19,7 @@ import { SITE_NAME, SITE_URL, productPath } from "../../src/seo/site";
 import type { SeoPage } from "../../src/seo/types";
 import { CONFIG } from "./config";
 import type { ClaimsReport, QualityReport } from "./report";
+import { structured } from "./structured";
 import { overlap } from "./validate";
 
 export const EVAL_MODEL = process.env.SEO_EVAL_MODEL || "claude-opus-5-5";
@@ -189,7 +190,7 @@ Score the article.`;
 }
 
 export async function evaluate(client: Anthropic, input: EvaluationInput): Promise<Evaluation> {
-  const response = await client.beta.messages.parse({
+  const result = await structured("the evaluation", () => client.beta.messages.parse({
     model: EVAL_MODEL,
     max_tokens: 16000,
     // If the model declines the request, the API retries it on a fallback model.
@@ -198,11 +199,7 @@ export async function evaluate(client: Anthropic, input: EvaluationInput): Promi
     system: SYSTEM,
     messages: [{ role: "user", content: userPrompt(input) }],
     output_config: { effort: "high", format: betaZodOutputFormat(EvaluationSchema) },
-  });
-  if (response.stop_reason === "refusal") throw new Error(`the evaluator declined (${response.stop_details?.category ?? "no category given"})`);
-  if (response.stop_reason === "max_tokens") throw new Error("the evaluation was cut off at max_tokens");
-  if (!response.parsed_output) throw new Error("the evaluation did not match the schema");
-  const result = response.parsed_output;
+  }));
   // Keep every score a whole number inside its scale, whatever the model returned.
   for (const c of CRITERIA) result[c.key].score = Math.max(0, Math.min(c.max, Math.round(result[c.key].score)));
   return result;

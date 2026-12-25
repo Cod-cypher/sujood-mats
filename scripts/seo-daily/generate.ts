@@ -36,6 +36,7 @@ import { buildReport } from "./report";
 import { intentOverlap, overlapReport, type OverlapResult } from "./overlap";
 import { loadEvidence, logRejected, rejectedFile, rejectedTitles, searchConsoleEvidence } from "./research";
 import { stateFile } from "./state";
+import { structured } from "./structured";
 import { EXCLUSIONS, SOURCE_NAMES, afterCollision, evidenceLine, loadBacklog, ranked, saveBacklog, underWeeklyCap, type BacklogItem } from "./topics";
 import { problemsOf, runChecks, wordCount, type CheckResult } from "./validate";
 
@@ -250,7 +251,7 @@ export function describeChange(before: GeneratedPageContent, after: GeneratedPag
 }
 
 export async function ask(client: Anthropic, prompt: string) {
-  const response = await client.beta.messages.parse({
+  return structured("the page", () => client.beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,
     // If the model declines the request, the API retries it on a fallback model.
@@ -259,13 +260,7 @@ export async function ask(client: Anthropic, prompt: string) {
     system: SYSTEM,
     messages: [{ role: "user", content: prompt }],
     output_config: { effort: "high", format: betaZodOutputFormat(PageSchema) },
-  });
-  if (response.stop_reason === "refusal") {
-    throw new Error(`the model declined to write the page (${response.stop_details?.category ?? "no category given"})`);
-  }
-  if (response.stop_reason === "max_tokens") throw new Error("the response was cut off at max_tokens");
-  if (!response.parsed_output) throw new Error("the response did not match the page schema");
-  return response.parsed_output;
+  }));
 }
 
 /** A run that correctly writes nothing: say why and stop. Exit code 4 tells the caller it is not an error. */

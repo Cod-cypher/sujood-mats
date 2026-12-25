@@ -149,6 +149,10 @@ test("manual file: comments and blank lines are ignored, and the file may be emp
   assert.deepEqual(manualTopics("one topic  # trailing note\n#x\ntwo\n"), ["one topic", "two"]);
 });
 
+test("manual file: Windows line endings do not turn comments into topics", () => {
+  assert.deepEqual(manualTopics("# a comment\r\n# another\r\none topic\r\n"), ["one topic"]);
+});
+
 test("every item records its source and evidence", () => {
   const items = built();
   assert.equal(find(items, "prayer mat for hajj").source, "manual");
