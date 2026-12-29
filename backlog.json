@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-28T06:00:49.179Z",
+  "builtAt": "2026-12-29T06:00:48.953Z",
   "items": [
     {
       "targetQuery": "how to store a prayer mat",
@@ -17,7 +17,7 @@
       "source": "manual",
       "evidence": {},
       "status": "in-review",
-      "angle": "Step-by-step ways to fold or roll a mat neatly for storage or travel, including how to limit creases in thicker or padded mats.",
+      "angle": "Step-by-step ways to fold or roll a prayer mat for storage or travel, with tips on avoiding creases and handling padded mats.",
       "reason": "pull request opened on 2026-12-27 for /how-to-fold-a-prayer-mat/"
     },
     {
@@ -29,7 +29,7 @@
       "source": "manual",
       "evidence": {},
       "status": "candidate",
-      "angle": "The common names for a prayer mat, such as sajjada, musalla, janamaz and seccade, and the languages they come from."
+      "angle": "The common names for a prayer mat, such as sajjada, musalla, janamaz and sejadah, and where each is used."
     },
     {
       "targetQuery": "what is an interactive prayer mat",
@@ -37,7 +37,7 @@
       "source": "manual",
       "evidence": {},
       "status": "candidate",
-      "angle": "What interactive mats do, such as touch-sensitive audio and visual prompts, who they suit, and how they differ from ordinary mats in use and care."
+      "angle": "What interactive prayer mats do, such as touch buttons and audio guidance, who they suit, and how to care for the electronics."
     },
     {
       "targetQuery": "prayer mat vs prayer rug",
@@ -45,7 +45,7 @@
       "source": "manual",
       "evidence": {},
       "status": "candidate",
-      "angle": "Whether the two terms mean the same thing and how sellers sometimes use them for different thicknesses, materials and styles."
+      "angle": "Whether the two terms mean the same thing, and how they tend to be used for thinner, padded or woven styles."
     },
     {
       "targetQuery": "how does a prayer mat with a compass work",
@@ -61,7 +61,7 @@
       "source": "manual",
       "evidence": {},
       "status": "candidate",
-      "angle": "How a mat with a folding back support works, who may find it comfortable for sitting, and what to check before choosing one."
+      "angle": "How a mat with a fold-out backrest works, who finds it useful for sitting after prayer or reading, and what to check before choosing one."
     },
     {
       "targetQuery": "prayer mat colours",
@@ -69,7 +69,7 @@
       "source": "manual",
       "evidence": {},
       "status": "candidate",
-      "angle": "How to choose a mat colour to suit a room, hide marks, resist visible fading or work as a gift."
+      "angle": "How to choose a prayer mat colour to suit a room, hide marks, avoid distraction while praying and work as a gift."
     },
     {
       "targetQuery": "how much does a prayer mat weigh",
@@ -85,7 +85,7 @@
       "source": "manual",
       "evidence": {},
       "status": "candidate",
-      "angle": "What a two-person mat is, how it differs from two single mats, and when it is practical to use and store at home."
+      "angle": "What a double prayer mat is, how two people use one side by side, and how it compares with two single mats for space and storage."
     },
     {
       "targetQuery": "orthopedic prayer mat",
@@ -2287,7 +2287,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "Practical steps for using a personal mat: choosing a clean flat spot, laying it the right way round, stopping it slipping, and putting it away afterwards."
+      "angle": "How to lay out and use a personal prayer rug, including finding a clean flat spot, pointing the top towards the qibla, stopping it slipping and putting it away."
     },
     {
       "targetQuery": "prayer rug meaning",
@@ -2339,7 +2339,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "A short explanation that prayer rugs are mainly associated with Islam, with a brief note on their use in some other traditions."
+      "angle": "A short explanation that prayer rugs are mainly associated with Islam, how Muslims use them, and a brief note on similar items in other faiths."
     },
     {
       "targetQuery": "orthopedic prayer mat with knee support",
@@ -2437,7 +2437,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "Which mat materials can be washed, which need spot cleaning only, and how to check the care label and dry the mat safely."
+      "angle": "Which prayer mats can be washed and how, by material and construction, including when to hand wash or spot clean and how to dry them."
     },
     {
       "targetQuery": "can prayer mats be washed in washing machine",
@@ -2453,7 +2453,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "Which mats are safe to machine wash and which should be cleaned by hand, based on material, backing and padding.",
+      "angle": "Which prayer mats are safe to machine wash, and which materials, backings and paddings should be kept out of the machine.",
       "reason": "same question as \"how to wash prayer mat in washing machine\""
     },
     {
@@ -2486,7 +2486,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "Ways to hang a mat for storage or display, using rails, clips or a sleeve, without stretching or damaging the fabric."
+      "angle": "Ways to hang a prayer rug for storage or display, such as rods, clips and hooks, without stretching or damaging the fabric."
     },
     {
       "targetQuery": "orthopedic prayer mat pakistan",
@@ -2578,7 +2578,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "How a mat provides a clean, comfortable personal surface for standing, bowing, prostrating and sitting in prayer at home or while travelling."
+      "angle": "What a prayer mat does in practice: giving a clean, comfortable personal space for standing, bowing, kneeling and prostrating at home or while travelling."
     },
     {
       "targetQuery": "prayer mat in arabic",
@@ -2594,7 +2594,7 @@
       },
       "status": "duplicate",
       "angle": "The Arabic words for a prayer mat, with script and pronunciation.",
-      "reason": "same question as \"how to say prayer mat in arabic\""
+      "reason": "same question as \"what is prayer mat called in arabic\""
     },
     {
       "targetQuery": "how to wash prayer mat in washing machine",
@@ -2612,7 +2612,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "How to tell whether a mat is machine washable, then the cycle, detergent, spin and drying choices that protect its pile, backing and padding."
+      "angle": "How to check whether a mat is machine washable, then choose the cycle, temperature and detergent, protect tassels and dry it flat."
     },
     {
       "targetQuery": "prayer rugs near me",
@@ -2645,7 +2645,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "What a prayer mat is, its usual design features and materials, and the main types available for home and travel."
+      "angle": "What a prayer mat is, what it looks like, what it is made of, and the main types available."
     },
     {
       "targetQuery": "prayer rug in arabic",
@@ -2661,7 +2661,7 @@
       },
       "status": "duplicate",
       "angle": "The Arabic words for a prayer rug, with script and pronunciation.",
-      "reason": "same question as \"how to say prayer mat in arabic\""
+      "reason": "same question as \"what is prayer mat called in arabic\""
     },
     {
       "targetQuery": "how to prayer mat",
@@ -2676,7 +2676,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "The basics of laying out, using and putting away a personal prayer mat.",
+      "angle": "The basics of laying out, facing, using and putting away a prayer mat.",
       "reason": "same question as \"how to use a prayer rug\""
     },
     {
@@ -2692,7 +2692,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "The Urdu word for a prayer mat, with script and pronunciation.",
+      "angle": "The Urdu word for a prayer mat, janamaz, with script and pronunciation.",
       "reason": "same question as \"what is prayer mat called in urdu\""
     },
     {
@@ -2709,7 +2709,7 @@
       },
       "status": "duplicate",
       "angle": "The Arabic words for a prayer rug, with script and pronunciation.",
-      "reason": "same question as \"how to say prayer mat in arabic\""
+      "reason": "same question as \"what is prayer mat called in arabic\""
     },
     {
       "targetQuery": "orthopedic prayer rug memory foam",
@@ -2751,7 +2751,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "The usual sizes of one-person prayer rugs and how to choose between them.",
+      "angle": "Usual prayer rug sizes for adults, children and travel, and how to choose between them.",
       "reason": "same question as \"how big is a prayer mat\""
     },
     {
@@ -2780,7 +2780,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "Step-by-step ways to fold or roll a mat neatly for storage or travel.",
+      "angle": "Step-by-step ways to fold a prayer mat neatly for storage or travel.",
       "reason": "same question as \"how to fold a prayer mat\""
     },
     {
@@ -2795,18 +2795,12 @@
         ]
       },
       "status": "duplicate",
-      "angle": "Simple steps for drawing a prayer mat with its border, arch and fringe.",
+      "angle": "A simple step-by-step drawing of a prayer mat with its border, arch and tassels.",
       "reason": "same question as \"how to draw a prayer mat\""
     },
     {
       "targetQuery": "how to say prayer mat in arabic",
-      "supportingQueries": [
-        "prayer mat in arabic",
-        "prayer rug in arabic",
-        "what is prayer rug in arabic",
-        "what is prayer mat called in arabic",
-        "what is prayer mat in arabic"
-      ],
+      "supportingQueries": [],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2815,8 +2809,9 @@
           "how to prayer rug"
         ]
       },
-      "status": "candidate",
-      "angle": "The Arabic words for a prayer mat, such as sajjadat salah and musalla, with script, pronunciation and how each is used."
+      "status": "duplicate",
+      "angle": "The Arabic words for a prayer mat and how to pronounce them.",
+      "reason": "same question as \"what is prayer mat called in arabic\""
     },
     {
       "targetQuery": "how to pray prayer mat",
@@ -2830,7 +2825,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "How to position and use a personal mat during prayer, from laying it out to putting it away.",
+      "angle": "How to position and use a prayer mat when praying, including which end faces the qibla and where to stand.",
       "reason": "same question as \"how to use a prayer rug\""
     },
     {
@@ -2847,7 +2842,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "Simple steps for drawing a prayer mat, from the rectangle and border to the arch, patterns and fringe."
+      "angle": "A simple step-by-step drawing of a prayer mat, from the rectangle and border to the arch, patterns and tassels."
     },
     {
       "targetQuery": "how to crochet a prayer mat",
@@ -2861,7 +2856,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "How to plan a crocheted mat: choosing yarn and stitch, working to a comfortable one-person size, keeping it flat, and adding a border or non-slip backing."
+      "angle": "How to plan and crochet a prayer mat, covering size, yarn choice, a flat and even stitch, a simple arch design and a non-slip backing."
     },
     {
       "targetQuery": "how to design a prayer mat",
@@ -2879,7 +2874,13 @@
     },
     {
       "targetQuery": "what is prayer mat called in arabic",
-      "supportingQueries": [],
+      "supportingQueries": [
+        "prayer mat in arabic",
+        "prayer rug in arabic",
+        "what is prayer rug in arabic",
+        "how to say prayer mat in arabic",
+        "what is prayer mat in arabic"
+      ],
       "source": "autocomplete",
       "evidence": {
         "seeds": [
@@ -2888,9 +2889,8 @@
           "is prayer mat"
         ]
       },
-      "status": "duplicate",
-      "angle": "The Arabic names for a prayer mat, with script and pronunciation.",
-      "reason": "same question as \"how to say prayer mat in arabic\""
+      "status": "candidate",
+      "angle": "The Arabic words for a prayer mat, such as sajjada and musalla, with script, pronunciation and the difference between them."
     },
     {
       "targetQuery": "what is prayer mat in arabic",
@@ -2905,7 +2905,7 @@
       },
       "status": "duplicate",
       "angle": "The Arabic words for a prayer mat, with script and pronunciation.",
-      "reason": "same question as \"how to say prayer mat in arabic\""
+      "reason": "same question as \"what is prayer mat called in arabic\""
     },
     {
       "targetQuery": "what is prayer mat called in islam",
@@ -2934,7 +2934,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "What a prayer mat is, how Muslims use it, and its usual design features.",
+      "angle": "What a prayer mat is, how Muslims use it, and its common design features.",
       "reason": "same question as \"what is a prayer mat\""
     },
     {
@@ -2952,7 +2952,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "The Urdu name janamaz (also ja-e-namaz), with script, pronunciation, literal meaning and spelling variations seen when shopping."
+      "angle": "The Urdu word janamaz and related terms such as musalla, with script, pronunciation and meaning."
     },
     {
       "targetQuery": "does prayer matter",
@@ -3022,7 +3022,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "The Urdu word for a prayer mat, with script and pronunciation.",
+      "angle": "The Urdu word for a prayer mat, janamaz, with script and pronunciation.",
       "reason": "same question as \"what is prayer mat called in urdu\""
     },
     {
@@ -3037,7 +3037,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "The usual size of a one-person prayer rug and how to pick one that fits your height.",
+      "angle": "Usual prayer rug dimensions and how to pick a size that suits your height.",
       "reason": "same question as \"how big is a prayer mat\""
     },
     {
@@ -3067,7 +3067,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "What a prayer rug is, how Muslims use it, and its usual design features.",
+      "angle": "What a prayer rug is, how Muslims use it, and its common design features.",
       "reason": "same question as \"what is a prayer mat\""
     },
     {
@@ -3082,7 +3082,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "How a prayer rug provides a clean, comfortable personal surface for prayer.",
+      "angle": "What a prayer rug does in practice during daily prayer at home or while travelling.",
       "reason": "same question as \"what is a prayer mat used for\""
     },
     {
@@ -3424,7 +3424,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "The usual sizes of one-person mats, including travel, children's and larger options, and how to measure the space you need for your height."
+      "angle": "Usual prayer mat dimensions for adult, child, travel and larger padded mats, and how to measure the size you need."
     },
     {
       "targetQuery": "why prayer matters",
@@ -4101,7 +4101,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "Which prayer rug materials can be washed and which need spot cleaning only.",
+      "angle": "Which prayer rugs can be washed, and the safest method for each material.",
       "reason": "same question as \"can prayer mats be washed\""
     },
     {
@@ -4167,7 +4167,7 @@
         ]
       },
       "status": "duplicate",
-      "angle": "Whether Muslims commonly own a personal prayer rug and where they use it.",
+      "angle": "Whether Muslims commonly own a prayer rug, and where they keep and use it.",
       "reason": "same question as \"do muslims use a prayer rug\""
     },
     {
@@ -4183,7 +4183,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "How and where many Muslims use a personal prayer rug in daily life, at home, at work and while travelling, and why they find it practical."
+      "angle": "How and why many Muslims use a prayer rug day to day, at home, at work and while travelling."
     },
     {
       "targetQuery": "do christians use a prayer rug",
@@ -4196,7 +4196,7 @@
         ]
       },
       "status": "candidate",
-      "angle": "A brief look at how some Christians use rugs or mats in prayer and how this differs from the Muslim prayer mat."
+      "angle": "A brief look at how some Christians use rugs or kneelers in prayer, and how these differ from a Muslim prayer mat."
     },
     {
       "targetQuery": "is there a prayer rug",
