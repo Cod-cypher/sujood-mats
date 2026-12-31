@@ -1,27 +1,20 @@
 [
   {
     "path": "/orthopedic-prayer-mats/",
-    "reason": "Performance review 2026-12-24: 426 impressions at average position 15.7 in the last 90 days: positions 8 to 20 are within reach of the first page.",
+    "reason": "Performance review 2026-12-31: 379 impressions at average position 16.8 in the last 90 days: positions 8 to 20 are within reach of the first page.",
     "queries": [
       {
         "query": "orthopedic prayer mat",
-        "impressions": 258,
-        "clicks": 6,
-        "position": 11.2,
+        "impressions": 227,
+        "clicks": 5,
+        "position": 11.1,
         "days": 90
       },
       {
         "query": "cushioned knee prayer mat",
-        "impressions": 51,
+        "impressions": 57,
         "clicks": 0,
-        "position": 34.4,
-        "days": 90
-      },
-      {
-        "query": "prayer mat for knee pain",
-        "impressions": 32,
-        "clicks": 2,
-        "position": 9.8,
+        "position": 33,
         "days": 90
       },
       {
@@ -32,10 +25,92 @@
         "days": 90
       },
       {
+        "query": "prayer mat for knee pain",
+        "impressions": 22,
+        "clicks": 1,
+        "position": 10.9,
+        "days": 90
+      },
+      {
         "query": "orthopaedic prayer mat",
-        "impressions": 14,
+        "impressions": 13,
         "clicks": 0,
-        "position": 10.6,
+        "position": 11.5,
+        "days": 90
+      }
+    ]
+  },
+  {
+    "path": "/wool-prayer-mats/",
+    "reason": "Performance review 2026-12-31: 63 impressions at average position 9.5 in the last 90 days: positions 8 to 20 are within reach of the first page.",
+    "queries": [
+      {
+        "query": "wool prayer mat",
+        "impressions": 46,
+        "clicks": 1,
+        "position": 9,
+        "days": 90
+      },
+      {
+        "query": "wool prayer rug",
+        "impressions": 15,
+        "clicks": 0,
+        "position": 6.5,
+        "days": 90
+      },
+      {
+        "query": "soft sujood prayer mat",
+        "impressions": 1,
+        "clicks": 0,
+        "position": 83,
+        "days": 90
+      },
+      {
+        "query": "الصوف",
+        "impressions": 1,
+        "clicks": 0,
+        "position": 5,
+        "days": 90
+      }
+    ]
+  },
+  {
+    "path": "/travel-prayer-mats/",
+    "reason": "Performance review 2026-12-31: 16 impressions at average position 17.1 in the last 90 days: positions 8 to 20 are within reach of the first page.",
+    "queries": [
+      {
+        "query": "travel prayer mat",
+        "impressions": 5,
+        "clicks": 0,
+        "position": 20.2,
+        "days": 90
+      },
+      {
+        "query": "travel prayer mats",
+        "impressions": 2,
+        "clicks": 0,
+        "position": 7,
+        "days": 90
+      },
+      {
+        "query": "travelling prayer mat",
+        "impressions": 2,
+        "clicks": 0,
+        "position": 10.5,
+        "days": 90
+      },
+      {
+        "query": "portable prayer mat",
+        "impressions": 1,
+        "clicks": 0,
+        "position": 2,
+        "days": 90
+      },
+      {
+        "query": "prayer mat travel friendly",
+        "impressions": 1,
+        "clicks": 0,
+        "position": 11,
         "days": 90
       }
     ]
